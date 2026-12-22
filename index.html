@@ -16,32 +16,6 @@ h1{font-size:25px;margin:18px 0}.intro{line-height:1.6;color:#667085}.level-grid
 .next,.secondary{display:block;width:100%;border:0;padding:14px;margin-top:12px}.next{background:#246fc1;color:#fff}.next:hover{background:#1c5da5}.secondary{background:#eef2f6;color:#344054}.hidden{display:none}.finish{text-align:center;padding:22px 5px}.score{font-size:34px;font-weight:800;margin:12px}.pill{display:inline-block;background:#eef5ff;color:#245c9a;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}.small-note{font-size:13px;color:#667085;line-height:1.5}.review-item{text-align:left;padding:12px;border:1px solid #e3e8ef;border-radius:10px;margin:9px 0}.review-item strong{display:block;margin-bottom:5px}
 @media(max-width:520px){.card{padding:20px 16px}.level-grid{grid-template-columns:repeat(2,1fr)}h1{font-size:22px}}
 
-.ask-fab{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:999px;background:#246fc1;color:#fff;padding:14px 19px;font-size:15px;font-weight:700;box-shadow:0 6px 22px rgba(20,40,80,.22);cursor:pointer}
-.ask-panel{position:fixed;right:22px;bottom:84px;z-index:21;width:min(360px,calc(100vw - 32px));background:#fff;border:1px solid #d9e0e8;border-radius:16px;padding:17px;box-shadow:0 12px 35px rgba(20,40,80,.2)}
-.ask-panel h3{margin:0 0 8px;font-size:17px}.ask-panel p{margin:0 0 12px;color:#667085;font-size:13px;line-height:1.5}
-.ask-panel textarea{width:100%;min-height:105px;resize:vertical;border:1px solid #d9e0e8;border-radius:10px;padding:11px;font:14px Arial;outline:none}
-.ask-panel textarea:focus{border-color:#3984d6}.ask-actions{display:flex;gap:8px;margin-top:10px}.ask-actions button{flex:1;border:0;border-radius:9px;padding:11px;cursor:pointer;font-weight:700}
-.ask-send{background:#246fc1;color:white}.ask-close{background:#eef2f6;color:#344054}
-@media(max-width:520px){.ask-fab{right:14px;bottom:14px}.ask-panel{right:14px;bottom:76px}}
-
-
-.chat-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.chat-head h3{margin:0 0 4px}.chat-subtitle{margin:0!important;color:#667085;font-size:12px!important}
-.chat-x{border:0;background:#eef2f6;color:#344054;border-radius:9px;width:32px;height:32px;font-size:22px;cursor:pointer;line-height:1}
-.ask-panel{display:flex;flex-direction:column;gap:12px;height:min(560px,calc(100vh - 120px));max-height:calc(100vh - 110px)}
-.ask-panel.hidden{display:none}
-.chat-messages{flex:1;min-height:140px;overflow-y:auto;background:#f7f9fc;border:1px solid #e8edf3;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.chat-bubble{max-width:90%;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.chat-bubble.assistant{align-self:flex-start;background:#fff;border:1px solid #e1e7ef;color:#243247;border-bottom-left-radius:4px}
-.chat-bubble.user{align-self:flex-end;background:#246fc1;color:#fff;border-bottom-right-radius:4px}
-.chat-bubble.pending{color:#667085;font-style:italic}
-.chat-compose{display:flex;align-items:flex-end;gap:8px}
-.chat-compose textarea{flex:1;min-width:0;min-height:48px;max-height:110px;resize:vertical;border:1px solid #d9e0e8;border-radius:10px;padding:11px;font:14px Arial;outline:none}
-.chat-compose textarea:focus{border-color:#3984d6}
-.chat-compose .ask-send{flex:0 0 auto;padding:13px 16px}
-.chat-note{margin:0!important}
-@media(max-width:520px){.ask-panel{right:10px;bottom:72px;width:calc(100vw - 20px);height:min(70vh,560px)}.chat-compose .ask-send{padding:13px 12px}}
-
 </style></head><body>
 <main class="card">
  <section id="home">
@@ -64,22 +38,6 @@ h1{font-size:25px;margin:18px 0}.intro{line-height:1.6;color:#667085}.level-grid
   <button class="next" onclick="startExam(currentLevel)">New exam – different questions</button>
   <button class="secondary" onclick="showHome()">Choose another level</button>
  </section>
-
-<button class="ask-fab" id="askFab" type="button" onclick="toggleAskPanel()">💬 Ask a question</button>
-<section class="ask-panel hidden" id="askPanel" aria-label="English learning assistant">
-  <div class="chat-head">
-    <div><h3>English Learning Assistant</h3><p class="chat-subtitle">Ask anything about English. I'll explain it simply.</p></div>
-    <button class="chat-x" type="button" onclick="toggleAskPanel(false)" aria-label="Close chat">×</button>
-  </div>
-  <div id="chatMessages" class="chat-messages" aria-live="polite">
-    <div class="chat-bubble assistant">Hello! I'm here to help you learn English. Ask me about grammar, vocabulary, or any exam question.</div>
-  </div>
-  <div class="chat-compose">
-    <textarea id="askText" rows="2" placeholder="Type your English question..."></textarea>
-    <button class="ask-send" id="askSend" type="button" onclick="sendQuestionToChatGPT()">Send</button>
-  </div>
-  <p class="small-note chat-note">AI answers require an internet connection and the exam server to be running.</p>
-</section>
 
 </main>
 <script>
@@ -152,60 +110,6 @@ function finishExam(){
  if(missed.length){const heading=document.createElement("h3");heading.textContent="Questions to review";review.appendChild(heading);missed.forEach(a=>{const div=document.createElement("div");div.className="review-item";const strong=document.createElement("strong");strong.textContent=a.item.q;const your=document.createElement("div");your.textContent="Your answer: "+a.item.o[a.choice];const right=document.createElement("div");right.textContent="Correct answer: "+a.item.o[a.item.a];div.append(strong,your,right);review.appendChild(div)})}
 }
 
-let chatHistory=[];
-function toggleAskPanel(force){
- const panel=document.getElementById("askPanel");
- if(typeof force==="boolean") panel.classList.toggle("hidden",!force);
- else panel.classList.toggle("hidden");
- if(!panel.classList.contains("hidden")) document.getElementById("askText").focus();
-}
-function addChatMessage(text,who,extraClass=""){
- const messages=document.getElementById("chatMessages");
- const bubble=document.createElement("div");
- bubble.className="chat-bubble "+who+(extraClass?" "+extraClass:"");
- bubble.textContent=text;
- messages.appendChild(bubble);
- messages.scrollTop=messages.scrollHeight;
- return bubble;
-}
-function getExamContext(){
- const item=(typeof exam!=="undefined" && exam.length && index<exam.length)?exam[index]:null;
- if(!item)return "The student is using an English practice exam with CEFR levels A1 to C2.";
- return "The student is taking the "+currentLevel+" ("+LEVEL_INFO[currentLevel]+") exam. Current question: "+item.q+" Options: "+item.o.map((x,i)=>letters[i]+". "+x).join(" | ");
-}
-async function sendQuestionToChatGPT(){
- const box=document.getElementById("askText");
- const send=document.getElementById("askSend");
- const question=box.value.trim();
- if(!question){box.focus();return}
- box.value="";
- addChatMessage(question,"user");
- const pending=addChatMessage("Thinking...","assistant","pending");
- send.disabled=true;send.textContent="...";
- box.disabled=true;
- try{
-   const response=await fetch("/api/chat",{
-     method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({question,context:getExamContext(),history:chatHistory.slice(-10)})
-   });
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||"The assistant could not answer. Please try again.");
-   pending.remove();
-   const answer=String(data.answer||"I couldn't create an answer. Please try again.");
-   addChatMessage(answer,"assistant");
-   chatHistory.push({role:"user",content:question},{role:"assistant",content:answer});
-   chatHistory=chatHistory.slice(-10);
- }catch(err){
-   pending.textContent=err.message||"Connection problem. Please check that the exam server is running and try again.";
-   pending.classList.remove("pending");
- }finally{
-   send.disabled=false;send.textContent="Send";box.disabled=false;box.focus();
- }
-}
-document.addEventListener("DOMContentLoaded",()=>{
- const input=document.getElementById("askText");
- if(input)input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendQuestionToChatGPT()}});
-});
 function init(){
  const container=document.getElementById("levels");
  Object.keys(banks).forEach(level=>{const b=document.createElement("button");b.className="level-btn";const count=banks[level].length;const used=getUsed(level).length;b.innerHTML=`${level}<small>${LEVEL_INFO[level]} · ${Math.max(0,count-used)} fresh questions left</small>`;b.onclick=()=>startExam(level);container.appendChild(b)});
