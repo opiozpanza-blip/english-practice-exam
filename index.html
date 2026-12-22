@@ -161,6 +161,22 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{outline:3px 
 #travelTest .listening-review-item strong{color:#5944a0!important}
 #travelTest .travel-btn{background:linear-gradient(105deg,#ed8a36,#d94f9b,#685bd2)!important;color:#fff!important;border:0!important;box-shadow:0 5px 14px rgba(126,74,165,.2)!important}
 
+
+/* Speaking practice */
+.speaking-home{margin-top:16px;padding:18px;border:1px solid #d7d5f5;border-radius:14px;background:linear-gradient(130deg,#f2efff,#eaf7ff)}
+.speaking-home h2{margin:0 0 7px;color:#5142a4}.speaking-home p{color:#596780;line-height:1.55}
+.speaking-panel{margin-top:18px;padding:16px;border:1px solid #dce4f2;border-radius:14px;background:#fbfcff}
+.speaking-controls{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0}
+.speaking-controls button,.speak-action{border:0;border-radius:10px;padding:12px 15px;font-weight:700;cursor:pointer}
+.speak-primary{background:linear-gradient(110deg,#3568d4,#7652c8);color:white}
+.speak-secondary{background:#edf1fa;color:#40517a}
+.speak-stop{background:#fff0f0;color:#a33b43}
+.speaking-answer{padding:13px;border-radius:10px;background:#f0f5ff;line-height:1.7}
+.speaking-result{margin-top:13px;padding:14px;border-radius:11px;background:#eef8f2;border:1px solid #c8e8d3;line-height:1.7}
+.speaking-result .missed{color:#bd4141;text-decoration:underline;font-weight:700}
+.speaking-result .matched{color:#16834f;font-weight:700}
+.speaking-note{font-size:13px;color:#667085;line-height:1.55}
+.speaking-transcript{min-height:48px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:white;line-height:1.6}
 </style></head><body>
 <main class="card">
  <section id="home">
@@ -173,6 +189,12 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{outline:3px 
    <h2>Travel English</h2>
    <p>Learn useful words, everyday phrases and real conversations for travelling. Choose your level and explore practical situations.</p>
    <button class="travel-btn" onclick="openTravel()">Explore Travel English →</button>
+  </div>
+
+  <div class="speaking-home">
+   <h2>Speaking Practice</h2>
+   <p>Answer everyday questions with your own voice. Record yourself, listen again, and practise words that the speech recogniser may not have understood.</p>
+   <button class="travel-btn" onclick="openSpeaking()">Start Speaking Practice →</button>
   </div>
   <p class="small-note">Your practice history is saved on this device and in this browser. It does not automatically transfer to another computer or browser.</p>
  </section>
@@ -502,6 +524,127 @@ function renderTravelLesson(){
  const startButton=document.createElement("button");startButton.className="travel-btn";startButton.textContent="Start conversation test";startButton.onclick=startTravelTest;box.appendChild(startButton);
  const test=document.createElement("div");test.id="travelTest";test.className="travel-panel";box.appendChild(test);
 }
+
+const speakingPrompts={
+ A1:[
+  ["What is your name, and where are you from?","My name is Alex. I am from Morocco. I live in a small city."],
+  ["What do you like doing in your free time?","I like listening to music and playing football. I also enjoy walking with my friends."],
+  ["Describe your family.","There are four people in my family. I have one brother and one sister. We like spending time together."]
+ ],
+ A2:[
+  ["Describe a place you visited recently.","Last month, I visited a beautiful city with my family. We walked around the old town, tried local food, and took many photos."],
+  ["What do you usually do at the weekend?","At the weekend, I usually meet my friends or visit my family. If the weather is nice, I go for a walk."],
+  ["Tell me about a meal you can cook.","I can cook a simple chicken dish. First, I prepare the vegetables and spices. Then I cook everything in a pan and serve it with rice."]
+ ],
+ B1:[
+  ["Talk about a goal you would like to achieve.","One goal I would like to achieve is becoming more confident in English. I plan to practise every day, learn useful expressions, and speak with other people."],
+  ["Describe a memorable journey.","A memorable journey was a trip I took with my friends. We explored new places, met interesting people, and learned about a different culture."],
+  ["Do you prefer studying alone or with other people?","I prefer studying with other people because we can exchange ideas and help each other. However, I also need quiet time to concentrate."]
+ ],
+ B2:[
+  ["How has technology changed the way people communicate?","Technology has made communication faster and more convenient. People can stay in touch across long distances, although online communication can sometimes replace valuable face-to-face conversations."],
+  ["What makes someone a good leader?","A good leader communicates clearly, listens to different opinions, and takes responsibility. They should also encourage their team and make fair decisions."],
+  ["Should cities invest more in public transport?","I believe cities should invest more in public transport because it can reduce traffic and pollution. Reliable services also make it easier for people to travel affordably."]
+ ],
+ C1:[
+  ["What are the advantages and disadvantages of working remotely?","Remote work offers flexibility and saves commuting time, but it can make collaboration and social interaction more difficult. Its success depends on clear communication and sensible boundaries."],
+  ["How can people become more environmentally responsible?","Individuals can reduce waste, use energy efficiently, and choose sustainable transport. However, meaningful progress also requires businesses and governments to support long-term environmental policies."],
+  ["Is learning from experience more effective than learning from books?","Experience provides practical understanding, while books offer organised knowledge and different perspectives. In my view, combining both approaches produces the strongest learning outcomes."]
+ ],
+ C2:[
+  ["Can economic growth and environmental protection coexist?","Economic growth and environmental protection can coexist when development accounts for its long-term social and ecological costs. Innovation, regulation, and responsible investment all have important roles to play."],
+  ["How should societies balance individual freedom and collective responsibility?","Societies need to protect individual autonomy while recognising that personal choices can affect others. Transparent laws and public debate can help establish a fair balance between rights and shared obligations."],
+  ["Does globalisation strengthen or weaken cultural identity?","Globalisation can expose communities to new ideas and opportunities, yet it may also place pressure on local traditions. Cultural identity is not necessarily weakened, provided communities have the means to preserve and reinterpret their heritage."]
+ ]
+};
+let speakingLevel="A1", speakingIndex=0, speakingRecorder=null, speakingChunks=[], speakingAudioUrl=null, speakingRecognition=null, speakingTranscript="", speakingFinalText="", speakingRecording=false;
+function openSpeaking(){
+ ["home","quiz","finish","travel"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ document.getElementById("speaking").classList.remove("hidden");
+ const levels=document.getElementById("speakingLevels");levels.innerHTML="";
+ Object.keys(speakingPrompts).forEach(level=>{const b=document.createElement("button");b.className="travel-level";b.textContent=level;b.onclick=()=>{speakingLevel=level;speakingIndex=0;renderSpeakingPrompt();};levels.appendChild(b);});
+ speakingLevel="A1";speakingIndex=0;renderSpeakingPrompt();
+}
+function renderSpeakingPrompt(){
+ if(speakingAudioUrl){URL.revokeObjectURL(speakingAudioUrl);speakingAudioUrl=null;}
+ const [question,answer]=speakingPrompts[speakingLevel][speakingIndex];
+ const panel=document.getElementById("speakingPanel");panel.innerHTML="";
+ const heading=document.createElement("h2");heading.textContent=speakingLevel+" · Speaking question "+(speakingIndex+1)+" of "+speakingPrompts[speakingLevel].length;
+ const prompt=document.createElement("h3");prompt.textContent=question;
+ const hint=document.createElement("p");hint.className="speaking-note";hint.textContent="Answer in your own words. Try to speak for 20–40 seconds.";
+ const controls=document.createElement("div");controls.className="speaking-controls";
+ const record=document.createElement("button");record.className="speak-primary";record.textContent="● Record my answer";record.onclick=startSpeakingRecording;
+ const stop=document.createElement("button");stop.className="speak-stop";stop.textContent="■ Stop recording";stop.disabled=true;stop.onclick=stopSpeakingRecording;stop.id="speakingStop";
+ const playSample=document.createElement("button");playSample.className="speak-secondary";playSample.textContent="🔊 Hear example answer";playSample.onclick=()=>speakSpeaking(answer);
+ controls.append(record,stop,playSample);
+ const status=document.createElement("p");status.id="speakingStatus";status.className="speaking-note";status.textContent="Allow microphone access when your browser asks.";
+ const transcriptTitle=document.createElement("h3");transcriptTitle.textContent="What the browser heard";
+ const transcript=document.createElement("div");transcript.id="speakingTranscript";transcript.className="speaking-transcript";transcript.textContent="Your spoken words will appear here if speech recognition is supported.";
+ const result=document.createElement("div");result.id="speakingResult";
+ const next=document.createElement("button");next.className="travel-btn";next.textContent="Next speaking question →";next.onclick=()=>{speakingIndex=(speakingIndex+1)%speakingPrompts[speakingLevel].length;renderSpeakingPrompt();};
+ panel.append(heading,prompt,hint,controls,status,transcriptTitle,transcript,result,next);
+}
+async function startSpeakingRecording(){
+ if(speakingRecording)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){document.getElementById("speakingStatus").textContent="Voice recording is not supported in this browser. Try the latest Chrome or Edge.";return;}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  speakingChunks=[];speakingTranscript="";speakingFinalText="";
+  speakingRecorder=new MediaRecorder(stream);
+  speakingRecorder.ondataavailable=e=>{if(e.data.size)speakingChunks.push(e.data);};
+  speakingRecorder.onstop=()=>{
+   const blob=new Blob(speakingChunks,{type:speakingRecorder.mimeType||"audio/webm"});
+   if(speakingAudioUrl)URL.revokeObjectURL(speakingAudioUrl);
+   speakingAudioUrl=URL.createObjectURL(blob);
+   stream.getTracks().forEach(t=>t.stop());
+   speakingRecording=false;
+   document.getElementById("speakingStatus").textContent="Recording saved temporarily. Use the audio player to listen to yourself.";
+   const audio=document.createElement("audio");audio.controls=true;audio.src=speakingAudioUrl;audio.style.display="block";audio.style.width="100%";audio.style.margin="10px 0";
+   document.getElementById("speakingResult").prepend(audio);
+   document.getElementById("speakingStop").disabled=true;
+   assessSpeakingAnswer();
+  };
+  speakingRecorder.start();speakingRecording=true;
+  document.getElementById("speakingStop").disabled=false;
+  document.getElementById("speakingStatus").textContent="Recording… Speak clearly and naturally.";
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+   speakingRecognition=new SR();speakingRecognition.lang="en-US";speakingRecognition.continuous=true;speakingRecognition.interimResults=true;
+   speakingRecognition.onresult=e=>{
+    let interim="";
+    for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)speakingFinalText+=t+" ";else interim+=t;}
+    speakingTranscript=(speakingFinalText+interim).trim();
+    const el=document.getElementById("speakingTranscript");if(el)el.textContent=speakingTranscript||"Listening…";
+   };
+   speakingRecognition.onerror=()=>{const el=document.getElementById("speakingStatus");if(el)el.textContent="Your voice is recording. Automatic transcription may not be available; you can still listen to your recording.";};
+   try{speakingRecognition.start();}catch(e){}
+  }else{document.getElementById("speakingTranscript").textContent="Speech-to-text is not supported here. You can still record and listen to your voice.";}
+ }catch(err){document.getElementById("speakingStatus").textContent="Microphone access was blocked. Allow microphone access in your browser settings and try again.";}
+}
+function stopSpeakingRecording(){
+ if(!speakingRecording)return;
+ if(speakingRecognition){try{speakingRecognition.stop();}catch(e){}speakingRecognition=null;}
+ if(speakingRecorder&&speakingRecorder.state!=="inactive")speakingRecorder.stop();
+}
+function assessSpeakingAnswer(){
+ const answer=speakingPrompts[speakingLevel][speakingIndex][1];
+ const box=document.getElementById("speakingResult");if(!box)return;
+ const heard=(speakingFinalText||speakingTranscript||"").trim();
+ if(!heard){box.innerHTML='<p class="speaking-note">We could not create a transcript. Listen to your recording and compare it with the example answer below.</p><div class="speaking-answer"></div>';box.querySelector(".speaking-answer").textContent=answer;return;}
+ const clean=s=>s.toLowerCase().replace(/[^a-z\s']/g," ").split(/\s+/).filter(Boolean);
+ const expected=clean(answer),actual=clean(heard),heardSet=new Set(actual);
+ const matched=expected.filter(w=>heardSet.has(w)),missing=[...new Set(expected.filter(w=>!heardSet.has(w)))];
+ const pct=Math.round(matched.length/Math.max(1,expected.length)*100);
+ const title=document.createElement("h3");title.textContent="Practice feedback";
+ const score=document.createElement("p");score.innerHTML="<strong>"+pct+"% word match</strong> <span class='speaking-note'>(approximate transcript comparison, not a pronunciation grade)</span>";
+ const heardP=document.createElement("p");heardP.textContent="Transcript: "+heard;
+ const advice=document.createElement("p");advice.textContent=missing.length?"Practise these words, then record again: "+missing.slice(0,10).join(", "):"Great! The recogniser heard all the key words in the example.";
+ const model=document.createElement("div");model.className="speaking-answer";model.textContent="Example answer: "+answer;
+ box.append(title,score,heardP,advice,model);
+}
+function speakSpeaking(text){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";speechSynthesis.speak(u);}
+window.openSpeaking=openSpeaking;
+
 function init(){
  const container=document.getElementById("levels");
  Object.keys(banks).forEach(level=>{const b=document.createElement("button");b.className="level-btn";const count=banks[level].length;const used=getUsed(level).length;b.innerHTML=`${level}<small>${LEVEL_INFO[level]} · ${Math.max(0,count-used)} fresh questions left</small>`;b.onclick=()=>startExam(level);container.appendChild(b)});
