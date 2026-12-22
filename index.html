@@ -69,6 +69,17 @@ h1{font-size:25px;margin:18px 0}.intro{line-height:1.6;color:#667085}.level-grid
 .travel-dialogue{background:#eef6ff;border-left-color:#6956c9}
 .travel-back:hover{filter:brightness(.96)}
 
+
+/* Consistent colour theme and vocabulary switcher for Travel English */
+.travel-word-controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px}
+.travel-word-tab{flex:1;min-width:135px;border:2px solid #c9d6f5;border-radius:12px;padding:12px;background:#f0edff;color:#493b9b;font-weight:700;cursor:pointer}
+.travel-word-tab.active{background:linear-gradient(135deg,#5142a4,#287bb8);border-color:#5142a4;color:#fff;box-shadow:0 4px 12px rgba(65,66,160,.2)}
+.travel-word-tab:hover{filter:brightness(.97);transform:translateY(-1px)}
+.travel-panel .travel-term{box-shadow:0 2px 7px rgba(30,60,100,.05)}
+.travel-panel .travel-phrase{color:#344054}
+.travel-panel .travel-back{display:inline-block;width:auto;margin-top:9px}
+.travel-panel .travel-btn{margin-top:10px}
+.travel-word-controls button:focus-visible,.travel-back:focus-visible,.travel-btn:focus-visible{outline:3px solid #f0ad4e;outline-offset:2px}
 </style></head><body>
 <main class="card">
  <section id="home">
@@ -253,14 +264,22 @@ function renderTravelTopics(){
  });
 }
 
+let travelVocabularyPage=0;
 function renderTravelLesson(){
  const lesson=travelData[travelLevel][travelTopic],box=document.getElementById("travelLesson");box.innerHTML="";
  const extra=extraTravelWords[travelLevel].slice(travelTopic*2,travelTopic*2+4);
  extra.forEach(w=>{if(!lesson.v.some(x=>x[0]===w[0]))lesson.v.push(w);});
  const title=document.createElement("h2");title.textContent=travelLevel+" · "+lesson.t;box.appendChild(title);
- const vh=document.createElement("h3");vh.textContent="Useful vocabulary ("+lesson.v.length+" words)";box.appendChild(vh);
+ const words=lesson.v, pageSize=8, pageCount=Math.max(1,Math.ceil(words.length/pageSize));
+ travelVocabularyPage=Math.min(travelVocabularyPage,pageCount-1);
+ const controls=document.createElement("div");controls.className="travel-word-controls";
+ const first=document.createElement("button");first.className="travel-word-tab"+(travelVocabularyPage===0?" active":"");first.textContent="First 8 words";first.onclick=()=>{travelVocabularyPage=0;renderTravelLesson();};
+ const more=document.createElement("button");more.className="travel-word-tab"+(travelVocabularyPage>0?" active":"");more.textContent="More words ("+Math.max(0,words.length-8)+")";more.onclick=()=>{travelVocabularyPage=pageCount>1?1:0;renderTravelLesson();};
+ controls.append(first,more);box.appendChild(controls);
+ const start=travelVocabularyPage===0?0:8, visible=words.slice(start,travelVocabularyPage===0?8:undefined);
+ const vh=document.createElement("h3");vh.textContent=(travelVocabularyPage===0?"First words":"Additional vocabulary")+" ("+visible.length+" shown · "+words.length+" available in this topic)";box.appendChild(vh);
  const vocab=document.createElement("div");vocab.className="travel-list";
- lesson.v.forEach(([en,ar])=>{
+ visible.forEach(([en,ar])=>{
   const item=document.createElement("div");item.className="travel-term";
   const word=document.createElement("strong");word.textContent=en;
   const meaning=document.createElement("span");meaning.className="travel-ar";meaning.textContent=ar;
