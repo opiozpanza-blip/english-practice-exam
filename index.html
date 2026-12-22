@@ -207,7 +207,7 @@ function speakTravel(text){
 }
 let travelTestQuestions=[],travelTestIndex=0,travelTestScore=0;
 function startTravelTest(){
- const words=travelData[travelLevel][travelTopic].v;
+ const words=travelData[travelLevel][travelTopic].v.concat(extraTravelWords[travelLevel].slice(travelTopic*2,travelTopic*2+4)).filter((item,index,array)=>array.findIndex(x=>x[0]===item[0])===index);
  travelTestQuestions=words.map(([word,meaning])=>({word,meaning,choices:words.filter(x=>x[0]!==word).sort(()=>Math.random()-0.5).slice(0,3).concat([[word,meaning]]).sort(()=>Math.random()-0.5)})).sort(()=>Math.random()-0.5).slice(0,10);
  travelTestIndex=0;travelTestScore=0;renderTravelTest();
 }
@@ -250,7 +250,7 @@ function renderTravelLevels(){
  const box=document.getElementById("travelLevels");box.innerHTML="";
  Object.keys(travelData).forEach(level=>{
   const b=document.createElement("button");b.className="travel-level";b.innerHTML=level+"<small>"+({A1:"Beginner",A2:"Elementary",B1:"Intermediate",B2:"Upper-intermediate",C1:"Advanced",C2:"Proficient"}[level])+"</small>";
-  b.onclick=()=>{travelLevel=level;travelTopic=0;renderTravelLevels();renderTravelTopics();renderTravelLesson();};
+  b.onclick=()=>{travelLevel=level;travelTopic=0;travelVocabularyPage=0;renderTravelLevels();renderTravelTopics();renderTravelLesson();};
   if(level===travelLevel)b.style.borderColor="#246fc1";
   box.appendChild(b);
  });
@@ -260,7 +260,7 @@ function renderTravelTopics(){
  const box=document.getElementById("travelTopics");box.innerHTML="";
  travelData[travelLevel].forEach((lesson,i)=>{
   const b=document.createElement("button");b.className="travel-topic"+(i===travelTopic?" active":"");b.textContent=lesson.t;
-  b.onclick=()=>{travelTopic=i;renderTravelTopics();renderTravelLesson();};box.appendChild(b);
+  b.onclick=()=>{travelTopic=i;travelVocabularyPage=0;renderTravelTopics();renderTravelLesson();};box.appendChild(b);
  });
 }
 
