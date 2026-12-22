@@ -924,9 +924,12 @@ learningSets.C1.gaps.push(["The proposal was met with ___ opposition.","consider
 learningSets.C2.gaps.push(["The argument is superficially convincing, but ultimately ___.","untenable"],["His account was so ___ that it raised further questions.","ambiguous"],["The ruling set a ___ for future cases.","precedent"],["The report offers a ___ assessment of the situation.","nuanced"],["Her criticism was both incisive and ___.","constructive"],["The two accounts are not necessarily ___.","incompatible"],["The evidence was insufficient to ___ the claim.","substantiate"],["The changes were introduced with little prior ___.","consultation"],["His response was deliberately ___.","equivocal"],["The policy has had unintended ___.","repercussions"],["The author challenges the ___ assumptions of the debate.","underlying"],["The distinction is subtle but ___.","significant"]);
 
 let learningLevel="A1",learningMode="dashboard",learningTaskIndex=0,learningSentenceWords=[],learningSelected=[],learningMatchSelection=[],learningMatched=0,learningDailyDone=false;
-function learningProgress(){try{return JSON.parse(localStorage.getItem("englishLearningProgress")||'{"completed":0,"correct":0,"attempts":0,"days":[],"lastDay":""}')}catch(e){return {completed:0,correct:0,attempts:0,days:[],lastDay:""}}}
-function saveLearningProgress(p){localStorage.setItem("englishLearningProgress",JSON.stringify(p))}
-function markLearningResult(correct){const p=learningProgress();p.attempts++;if(correct){p.correct++;p.completed++}saveLearningProgress(p);return p}
+function learningProgress(){
+ try{
+  const raw=JSON.parse(localStorage.getItem("englishLearningProgress")||"{}");
+  return {completed:Number(raw.completed)||0,correct:Number(raw.correct)||0,attempts:Number(raw.attempts)||0,days:Array.isArray(raw.days)?raw.days:[],lastDay:raw.lastDay||""};
+ }catch(e){return {completed:0,correct:0,attempts:0,days:[],lastDay:""}}
+}
 function learningToday(){return new Date().toLocaleDateString("en-CA")}
 function openLearningZone(){["home","quiz","finish","travel","speaking"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add("hidden")});document.getElementById("learningZone").classList.remove("hidden");openLearningTool("dashboard",document.querySelector(".learning-tab"))}
 function openLearningTool(mode,button){learningMode=mode;document.querySelectorAll(".learning-tab").forEach(b=>b.classList.toggle("active",b===button));renderLearningTool()}
@@ -944,27 +947,33 @@ function renderLearningTool(){
 }
 function renderLearningDaily(panel){
  learningSelected=[];
- const today=learningToday(),p=learningProgress(),done=p.lastDay===today;
- const modes=["sentence","gap","spelling"],mode=modes[Math.floor(Date.now()/86400000)%modes.length],set=learningSets[learningLevel];
- panel.innerHTML='<h2>✦ Daily Learning Challenge</h2><p class="learning-muted">Complete one short activity today. Come back tomorrow for a new challenge.</p>'+learningLevelButtons()+'<div class="learning-question">'+(mode==="sentence"?"Put the words in the correct order.":mode==="gap"?"Complete the missing word.":"Spell the word you hear.")+'</div><div id="dailyTask"></div>';
+ const dayNumber=Math.floor(Date.now()/86400000),today=learningToday(),p=learningProgress(),done=p.lastDay===today;
+ const modes=["sentence","gap","spelling"],mode=modes[((dayNumber%3)+3)%3],set=learningSets[learningLevel];
+ const typeKey=mode==="sentence"?"sentences":mode==="gap"?"gaps":"spelling";
+ const tasks=set[typeKey],task=tasks[((dayNumber+Object.keys(learningSets).indexOf(learningLevel))%tasks.length)];
+ panel.innerHTML='<h2>✦ Daily Learning Challenge</h2><p class="learning-muted">Complete one short activity today. Come back tomorrow for a new challenge.</p>'+learningLevelButtons()+'<div class="learning-question">'+(mode==="sentence"?"Put the words in the correct order.":mode==="gap"?"Complete the missing word.":"Listen and spell the word.")+'</div><div id="dailyTask"></div>';
  if(done){document.getElementById("dailyTask").innerHTML='<div class="learning-feedback">✓ Today’s challenge is complete. Excellent work! Come back tomorrow for another one.</div>';return}
- const task=set[mode==="sentence"?"sentences":mode==="gap"?"gaps":"spelling"][Math.floor(Date.now()/86400000)%set[mode==="sentence"?"sentences":mode==="gap"?"gaps":"spelling"].length];
- if(mode==="sentence"){const words=shuffleLearning(task.slice());document.getElementById("dailyTask").innerHTML='<div class="learning-answer" id="dailySentence">Tap words to build your sentence.</div><div class="learning-wordbank">'+words.map((w,i)=>'<button class="learning-word" onclick="dailyPickWord('+i+')">'+w+'</button>').join("")+'</div><div class="learning-actions"><button class="learning-action" onclick="checkDailySentence()">Check sentence</button><button class="learning-action alt" onclick="resetDailySentence()">Reset words</button></div>';window.dailyWords=words;window.dailyTarget=task.join(" ").replace(/\s+([.,!?])/g,"$1")}
- if(mode==="gap"){document.getElementById("dailyTask").innerHTML='<div class="learning-question">'+task[0]+'</div><input class="learning-input" id="dailyInput" placeholder="Type the missing word"><button class="learning-action" onclick="checkDailyAnswer('+JSON.stringify(task[1])+')">Check answer</button>'}
- if(mode==="spelling"){document.getElementById("dailyTask").innerHTML='<p class="learning-muted">Listen to the word, then type it below.</p><button class="learning-action alt" onclick="sayLearningWord('+JSON.stringify(task[0])+')">🔊 Listen to the word</button><input class="learning-input" id="dailyInput" placeholder="Type the word"><button class="learning-action" onclick="checkDailyAnswer('+JSON.stringify(task[0])+')">Check spelling</button>'}
+ if(mode==="sentence"){
+  const words=shuffleLearning(task.slice());window.dailyWords=words;window.dailyTarget=task.join(" ").replace(/\s+([.,!?])/g,"$1");
+  document.getElementById("dailyTask").innerHTML='<div class="learning-answer" id="dailySentence">Tap words to build your sentence.</div><div class="learning-wordbank">'+words.map((w,i)=>'<button class="learning-word" onclick="dailyPickWord('+i+')">'+w+'</button>').join("")+'</div><div class="learning-actions"><button class="learning-action" onclick="checkDailySentence()">Check sentence</button><button class="learning-action alt" onclick="resetDailySentence()">Reset words</button></div><div id="dailyFeedbackArea"></div>';
+ }else if(mode==="gap"){
+  document.getElementById("dailyTask").innerHTML='<div class="learning-question">'+task[0]+'</div><input class="learning-input" id="dailyInput" placeholder="Type the missing word" autocomplete="off"><button class="learning-action" onclick="checkDailyAnswer('+JSON.stringify(task[1])+')">Check answer</button><div id="dailyFeedbackArea"></div>';
+ }else{
+  document.getElementById("dailyTask").innerHTML='<p class="learning-muted">Listen to the word, then type what you hear.</p><div class="learning-actions"><button class="learning-action alt" onclick="sayLearningWord('+JSON.stringify(task[0])+')">🔊 Listen to the word</button></div><p class="learning-muted" id="dailyAudioStatus" aria-live="polite">Press the speaker to hear the word.</p><input class="learning-input" id="dailyInput" placeholder="Type the word" autocomplete="off"><button class="learning-action" onclick="checkDailyAnswer('+JSON.stringify(task[0])+')">Check spelling</button><div id="dailyFeedbackArea"></div>';
+ }
 }
 function shuffleLearning(a){return a.slice().sort(()=>Math.random()-.5)}
-function dailyPickWord(i){const b=document.querySelectorAll("#dailyTask .learning-word")[i];if(!b||b.classList.contains("used"))return;b.classList.add("used");learningSelected.push(window.dailyWords[i]);document.getElementById("dailySentence").textContent=learningSelected.join(" ")}
+function dailyPickWord(i){const b=document.querySelectorAll("#dailyTask .learning-word")[i];if(!b||b.classList.contains("used"))return;b.classList.add("used");learningSelected.push(window.dailyWords[i]);const out=document.getElementById("dailySentence");if(out)out.textContent=learningSelected.join(" ")}
 function normalizeLearningAnswer(value){return String(value||"").toLowerCase().trim().replace(/[’']/g,"'").replace(/\s+([.,!?;:])/g,"$1").replace(/\s+/g," ")}
 function checkDailySentence(){const ok=normalizeLearningAnswer(learningSelected.join(" "))===normalizeLearningAnswer(window.dailyTarget);dailyFeedback(ok,window.dailyTarget)}
-function checkDailyAnswer(answer){const el=document.getElementById("dailyInput");dailyFeedback(!!el&&normalizeLearningAnswer(el.value)===normalizeLearningAnswer(answer),answer)}
+function checkDailyAnswer(answer){const el=document.getElementById("dailyInput");if(!el||!el.value.trim()){dailyFeedback(false,answer,"Please type an answer first.");return}dailyFeedback(normalizeLearningAnswer(el.value)===normalizeLearningAnswer(answer),answer)}
 function resetDailySentence(){learningSelected=[];document.querySelectorAll("#dailyTask .learning-word").forEach(b=>b.classList.remove("used"));const out=document.getElementById("dailySentence");if(out)out.textContent="Tap words to build your sentence."}
-function dailyFeedback(ok,answer){
+function dailyFeedback(ok,answer,message){
  const p=learningProgress();p.attempts++;if(ok){p.correct++;p.completed++;p.lastDay=learningToday();if(!p.days.includes(p.lastDay))p.days.push(p.lastDay)}saveLearningProgress(p);
- const area=document.getElementById("dailyTask");const old=area.querySelector(".learning-feedback");if(old)old.remove();
- const feedback=document.createElement("div");feedback.className="learning-feedback "+(ok?"":"wrong");feedback.textContent=ok?"✓ Correct! You completed today’s challenge.":"✗ Not quite. Try again!";
- if(!ok){const hint=document.createElement("p");hint.textContent="Correct answer: "+answer;feedback.appendChild(hint)}
- area.appendChild(feedback);if(ok)area.querySelectorAll("button,input").forEach(el=>el.disabled=true)
+ const area=document.getElementById("dailyFeedbackArea")||document.getElementById("dailyTask");const old=area.querySelector(".learning-feedback");if(old)old.remove();
+ const feedback=document.createElement("div");feedback.className="learning-feedback "+(ok?"":"wrong");feedback.textContent=ok?"✓ Correct! You completed today’s challenge.":(message||"✗ Not quite. Try again.");
+ if(!ok&&message!=="Please type an answer first."){const hint=document.createElement("p");hint.textContent="Try once more. Your answer has not been submitted as complete.";feedback.appendChild(hint)}
+ area.appendChild(feedback);if(ok)document.getElementById("dailyTask").querySelectorAll("button,input").forEach(el=>el.disabled=true);
 }
 function renderSentenceBuilder(panel){
  const tasks=learningSets[learningLevel].sentences,task=tasks[learningTaskIndex%tasks.length];learningSelected=[];
@@ -976,37 +985,81 @@ function pickSentenceWord(i){const b=document.querySelectorAll("#learningPanel .
 function resetSentence(){learningSelected=[];renderSentenceBuilder(document.getElementById("learningPanel"))}
 function checkSentence(){const answer=normalizeLearningAnswer(learningSelected.join(" ")),target=normalizeLearningAnswer(window.sentenceTarget),ok=answer===target;markLearningResult(ok);const feedback=document.getElementById("sentenceFeedback");feedback.innerHTML='<div class="learning-feedback '+(ok?'':'wrong')+'">'+(ok?'✓ Perfect sentence!':'Not quite. Correct sentence: <strong>'+window.sentenceTarget+'</strong>')+'</div><button class="learning-action" onclick="learningTaskIndex++;renderLearningTool()">Next sentence</button>'}
 function renderWordGames(panel){
- const set=learningSets[learningLevel],pairs=set.pairs;
- panel.innerHTML='<h2>✦ Word Games</h2><p class="learning-muted">Choose the matching English and Arabic words. Then try the missing-word game.</p>'+learningLevelButtons()+'<div class="learning-actions"><button class="learning-action" onclick="renderMatchingGame()">Matching Game</button><button class="learning-action alt" onclick="renderMissingWordGame()">Missing Word</button></div><div id="wordGameArea"></div>';
- renderMatchingGame()
+ panel.innerHTML='<h2>✦ Word Games</h2><p class="learning-muted">Match English words with their Arabic meanings, or practise with missing words.</p>'+learningLevelButtons()+'<div class="learning-actions"><button class="learning-action" onclick="renderMatchingGame()">Matching Game</button><button class="learning-action alt" onclick="renderMissingWordGame()">Missing Word</button></div><div id="wordGameArea"></div>';
+ renderMatchingGame();
 }
 function renderMatchingGame(){
- const area=document.getElementById("wordGameArea"),pairs=learningSets[learningLevel].pairs;learningMatchSelection=[];learningMatched=0;
+ const area=document.getElementById("wordGameArea");if(!area)return;
+ const pairs=learningSets[learningLevel].pairs.filter(p=>Array.isArray(p)&&p.length>=2);
+ learningMatchSelection=[];learningMatched=0;window.matchLocked=false;
  const cards=shuffleLearning(pairs.map((p,i)=>({v:p[0],i,side:0})).concat(pairs.map((p,i)=>({v:p[1],i,side:1}))));
  window.matchCards=cards;
- area.innerHTML='<h3>Match each English word with its Arabic meaning</h3><div class="learning-match-grid">'+cards.map((c,i)=>'<button class="learning-match" onclick="selectMatch('+i+')">'+c.v+'</button>').join("")+'</div><p class="learning-muted" id="matchStatus">Find all the matching pairs.</p>';
+ area.innerHTML='<h3>Match each English word with its Arabic meaning</h3><p class="learning-muted">Choose two cards. A correct pair turns green.</p><div class="learning-match-grid">'+cards.map((c,i)=>'<button type="button" class="learning-match" onclick="selectMatch('+i+')">'+c.v+'</button>').join("")+'</div><p class="learning-muted" id="matchStatus">0 of '+pairs.length+' pairs matched.</p>';
 }
-function selectMatch(i){const card=window.matchCards[i],buttons=document.querySelectorAll("#wordGameArea .learning-match");if(buttons[i].classList.contains("done")||learningMatchSelection.some(x=>x.i===i))return;buttons[i].classList.add("selected");learningMatchSelection.push({i,pair:card.i,side:card.side});if(learningMatchSelection.length===2){const [a,b]=learningMatchSelection;if(a.pair===b.pair&&a.side!==b.side){[a.i,b.i].forEach(k=>buttons[k].classList.add("done"));learningMatched++;document.getElementById("matchStatus").textContent="Great match! "+learningMatched+" of "+(learningSets[learningLevel].pairs.length)+" complete.";if(learningMatched===learningSets[learningLevel].pairs.length){markLearningResult(true);document.getElementById("matchStatus").textContent="✓ All pairs matched!";}}else{document.getElementById("matchStatus").textContent="Not a match. Try again.";setTimeout(()=>{[a.i,b.i].forEach(k=>buttons[k].classList.remove("selected"));},650)}learningMatchSelection=[]}}
-function renderMissingWordGame(){const area=document.getElementById("wordGameArea"),task=learningSets[learningLevel].gaps[learningTaskIndex%learningSets[learningLevel].gaps.length];area.innerHTML='<h3>Complete the sentence</h3><div class="learning-question">'+task[0]+'</div><input class="learning-input" id="gapInput" placeholder="Type the missing word"><button class="learning-action" onclick="checkMissingWord('+JSON.stringify(task[1])+')">Check answer</button><div id="gapFeedback"></div>'}
-function checkMissingWord(answer){const ok=document.getElementById("gapInput").value.trim().toLowerCase()===answer.toLowerCase();markLearningResult(ok);document.getElementById("gapFeedback").innerHTML='<div class="learning-feedback '+(ok?'':'wrong')+'">'+(ok?'✓ Correct!':'Correct answer: <strong>'+answer+'</strong>')+'</div><button class="learning-action" onclick="learningTaskIndex++;renderMissingWordGame()">Next question</button>'}
+function selectMatch(i){
+ if(window.matchLocked)return;
+ const card=window.matchCards&&window.matchCards[i],buttons=document.querySelectorAll("#wordGameArea .learning-match");
+ if(!card||!buttons[i]||buttons[i].classList.contains("done")||learningMatchSelection.some(x=>x.i===i))return;
+ buttons[i].classList.add("selected");learningMatchSelection.push({i,pair:card.i,side:card.side});
+ if(learningMatchSelection.length!==2)return;
+ const [a,b]=learningMatchSelection;window.matchLocked=true;
+ if(a.pair===b.pair&&a.side!==b.side){
+  [a.i,b.i].forEach(k=>{buttons[k].classList.remove("selected");buttons[k].classList.add("done");buttons[k].disabled=true});
+  learningMatched++;const total=learningSets[learningLevel].pairs.length,status=document.getElementById("matchStatus");
+  if(status)status.textContent=learningMatched===total?"✓ All "+total+" pairs matched!":learningMatched+" of "+total+" pairs matched. Great work!";
+  if(learningMatched===total){markLearningResult(true);if(status)status.textContent="✓ Excellent! You matched every pair."}
+  learningMatchSelection=[];window.matchLocked=false;
+ }else{
+  const status=document.getElementById("matchStatus");if(status)status.textContent="Not a match. Look carefully and try again.";
+  setTimeout(()=>{[a.i,b.i].forEach(k=>{if(buttons[k])buttons[k].classList.remove("selected")});learningMatchSelection=[];window.matchLocked=false},700);
+ }
+}
+function renderMissingWordGame(){
+ const area=document.getElementById("wordGameArea");if(!area)return;
+ const tasks=learningSets[learningLevel].gaps,task=tasks[((learningTaskIndex%tasks.length)+tasks.length)%tasks.length];
+ area.innerHTML='<h3>Complete the sentence</h3><div class="learning-question">'+task[0]+'</div><input class="learning-input" id="gapInput" placeholder="Type the missing word" autocomplete="off"><div class="learning-actions"><button class="learning-action" onclick="checkMissingWord('+JSON.stringify(task[1])+')">Check answer</button></div><div id="gapFeedback"></div>';
+}
+function checkMissingWord(answer){
+ const input=document.getElementById("gapInput");if(!input||!input.value.trim()){document.getElementById("gapFeedback").innerHTML='<div class="learning-feedback wrong">Please type an answer first.</div>';return}
+ const ok=normalizeLearningAnswer(input.value)===normalizeLearningAnswer(answer);markLearningResult(ok);
+ const area=document.getElementById("gapFeedback");
+ if(ok){input.disabled=true;area.innerHTML='<div class="learning-feedback">✓ Correct! Well done.</div><button class="learning-action" onclick="learningTaskIndex++;renderMissingWordGame()">Next question</button>'}
+ else{area.innerHTML='<div class="learning-feedback wrong">✗ Not quite. Try again.</div><p class="learning-muted">Your answer has not been marked complete. Check the sentence and try once more.</p>'}
+}
 function renderSpelling(panel){
- const words=learningSets[learningLevel].spelling,task=words[learningTaskIndex%words.length];
- panel.innerHTML='<h2>✦ Spelling Challenge</h2><p class="learning-muted">Listen carefully and type the word you hear. Use the speaker button as many times as you need.</p>'+learningLevelButtons()+'<div class="learning-actions"><button class="learning-action alt" onclick="sayLearningWord('+JSON.stringify(task[0])+')">🔊 Listen to the word</button></div><p class="learning-muted" id="spellingAudioStatus" aria-live="polite">Press “Listen to the word” to hear it.</p><input class="learning-input" id="spellingInput" placeholder="Type the word here" autocomplete="off"><div class="learning-actions"><button class="learning-action" onclick="checkSpelling('+JSON.stringify(task[0])+')">Check spelling</button><button class="learning-action alt" onclick="sayLearningWord('+JSON.stringify(task[0])+')">Listen again</button></div><div id="spellingFeedback"></div>';
+ const words=learningSets[learningLevel].spelling,task=words[((learningTaskIndex%words.length)+words.length)%words.length];
+ window.currentSpellingWord=task[0];
+ panel.innerHTML='<h2>✦ Spelling Challenge</h2><p class="learning-muted">Listen carefully and type the word you hear. You can replay it as often as you need.</p>'+learningLevelButtons()+'<div class="learning-actions"><button type="button" class="learning-action alt" onclick="sayLearningWord(window.currentSpellingWord)">🔊 Listen to the word</button></div><p class="learning-muted" id="spellingAudioStatus" aria-live="polite">Press the speaker to hear the word.</p><input class="learning-input" id="spellingInput" placeholder="Type the word here" autocomplete="off" spellcheck="false"><div class="learning-actions"><button class="learning-action" onclick="checkSpelling(window.currentSpellingWord)">Check spelling</button><button class="learning-action alt" onclick="sayLearningWord(window.currentSpellingWord)">Listen again</button></div><div id="spellingFeedback"></div>';
 }
 function sayLearningWord(word){
- const status=document.getElementById("spellingAudioStatus"),synth=window.speechSynthesis;
- if(!synth||typeof window.SpeechSynthesisUtterance==="undefined"){if(status)status.textContent="Audio playback is not supported in this browser. Try Chrome or Edge.";return}
+ const status=document.getElementById("spellingAudioStatus")||document.getElementById("dailyAudioStatus");
+ const synth=window.speechSynthesis;
+ if(!synth||typeof SpeechSynthesisUtterance==="undefined"){if(status)status.textContent="Your browser does not support spoken audio. Please try Chrome or Edge.";return}
  try{
-  synth.cancel();synth.resume();const utterance=new SpeechSynthesisUtterance(String(word));utterance.lang="en-US";utterance.rate=0.82;utterance.pitch=1;utterance.volume=1;
-  const voices=synth.getVoices(),voice=voices.find(v=>/^en-US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(voice)utterance.voice=voice;
-  utterance.onstart=()=>{if(status)status.textContent="🔊 Playing the word…"};
-  utterance.onend=()=>{if(status)status.textContent="Finished. Listen again or type the word."};
-  utterance.onerror=event=>{if(status)status.textContent="The browser could not play the voice ("+(event.error||"audio error")+"). Check your computer’s sound and try again."};
-  if(status)status.textContent="Starting audio…";synth.speak(utterance);
- }catch(error){if(status)status.textContent="Audio could not start. Check your browser’s sound settings and try again."}
+  synth.cancel();
+  const speakNow=()=>{
+   const utterance=new SpeechSynthesisUtterance(String(word));utterance.lang="en-US";utterance.rate=0.78;utterance.pitch=1;utterance.volume=1;
+   const voices=synth.getVoices(),voice=voices.find(v=>/^en-US/i.test(v.lang))||voices.find(v=>/^en-GB/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));if(voice)utterance.voice=voice;
+   utterance.onstart=()=>{if(status)status.textContent="🔊 Playing audio…"};
+   utterance.onend=()=>{if(status)status.textContent="Audio finished. You can listen again."};
+   utterance.onerror=e=>{if(status)status.textContent="Audio playback failed ("+(e.error||"unknown error")+"). Check your device volume and try again."};
+   synth.speak(utterance);
+  };
+  if(status)status.textContent="Preparing audio…";
+  synth.resume();
+  if(synth.getVoices().length){speakNow()}else{
+   let tried=false;const fallback=()=>{if(tried)return;tried=true;synth.onvoiceschanged=null;speakNow()};
+   synth.onvoiceschanged=fallback;setTimeout(fallback,500);
+  }
+ }catch(e){if(status)status.textContent="Could not start audio. Check your browser and device sound settings."}
 }
-function checkSpelling(answer){const ok=document.getElementById("spellingInput").value.trim().toLowerCase()===answer.toLowerCase();markLearningResult(ok);document.getElementById("spellingFeedback").innerHTML='<div class="learning-feedback '+(ok?'':'wrong')+'">'+(ok?'✓ Excellent spelling!':'Correct spelling: <strong>'+answer+'</strong>')+'</div><button class="learning-action" onclick="learningTaskIndex++;renderLearningTool()">Next word</button>'}
-
+function checkSpelling(answer){
+ const input=document.getElementById("spellingInput"),area=document.getElementById("spellingFeedback");if(!input||!area)return;
+ if(!input.value.trim()){area.innerHTML='<div class="learning-feedback wrong">Please type the word you heard.</div>';return}
+ const ok=normalizeLearningAnswer(input.value)===normalizeLearningAnswer(answer);markLearningResult(ok);
+ if(ok){input.disabled=true;area.innerHTML='<div class="learning-feedback">✓ Excellent spelling! That is correct.</div><button class="learning-action" onclick="learningTaskIndex++;renderLearningTool()">Next word</button>'}
+ else{area.innerHTML='<div class="learning-feedback wrong">✗ Not quite. Try spelling it again.</div><p class="learning-muted">Listen again if you need help. Your answer is not complete yet.</p>'}
+}
 function init(){
  const container=document.getElementById("levels");
  Object.keys(banks).forEach(level=>{const b=document.createElement("button");b.className="level-btn";const count=banks[level].length;const used=getUsed(level).length;b.innerHTML=`${level}<small>${LEVEL_INFO[level]} · ${Math.max(0,count-used)} fresh questions left</small>`;b.onclick=()=>startExam(level);container.appendChild(b)});
