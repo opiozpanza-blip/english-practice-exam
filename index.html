@@ -953,30 +953,35 @@ function renderLearningDaily(panel){
  const dayNumber=Math.floor(Date.now()/86400000),today=learningToday(),p=learningProgress(),done=p.lastDay===today;
  const modes=["sentence","gap","spelling"],mode=modes[((dayNumber%3)+3)%3],set=learningSets[learningLevel];
  const typeKey=mode==="sentence"?"sentences":mode==="gap"?"gaps":"spelling";
- const tasks=set[typeKey],task=tasks[((dayNumber+Object.keys(learningSets).indexOf(learningLevel))%tasks.length)];
+ const tasks=set&&set[typeKey];
+ if(!Array.isArray(tasks)||!tasks.length){panel.innerHTML="<h2>✦ Daily Learning Challenge</h2><p>There is no challenge available for this level yet.</p>";return}
+ const task=tasks[((dayNumber+Object.keys(learningSets).indexOf(learningLevel))%tasks.length)];
  panel.innerHTML='<h2>✦ Daily Learning Challenge</h2><p class="learning-muted">Complete one short activity today. Come back tomorrow for a new challenge.</p>'+learningLevelButtons()+'<div class="learning-question">'+(mode==="sentence"?"Put the words in the correct order.":mode==="gap"?"Complete the missing word.":"Listen and spell the word.")+'</div><div id="dailyTask"></div>';
- if(done){document.getElementById("dailyTask").innerHTML='<div class="learning-feedback">✓ Today’s challenge is complete. Excellent work! Come back tomorrow for another one.</div>';return}
+ const area=document.getElementById("dailyTask");
+ if(done){area.innerHTML='<div class="learning-feedback">✓ Today’s challenge is complete. Excellent work! Come back tomorrow for another one.</div>';return}
  if(mode==="sentence"){
-  const words=shuffleLearning(task.slice());window.dailyWords=words;window.dailyTarget=task.join(" ").replace(/\s+([.,!?])/g,"$1");
-  document.getElementById("dailyTask").innerHTML='<div class="learning-answer" id="dailySentence">Tap words to build your sentence.</div><div class="learning-wordbank">'+words.map((w,i)=>'<button class="learning-word" onclick="dailyPickWord('+i+')">'+w+'</button>').join("")+'</div><div class="learning-actions"><button class="learning-action" onclick="checkDailySentence()">Check sentence</button><button class="learning-action alt" onclick="resetDailySentence()">Reset words</button></div><div id="dailyFeedbackArea"></div>';
+  const words=shuffleLearning(task.slice());window.dailyWords=words;window.dailyTarget=task.join(" ").replace(/\\s+([.,!?])/g,"$1");
+  area.innerHTML='<div class="learning-answer" id="dailySentence">Tap words to build your sentence.</div><div class="learning-wordbank">'+words.map((w,i)=>'<button type="button" class="learning-word" data-daily-word="'+i+'">'+w+'</button>').join("")+'</div><div class="learning-actions"><button type="button" class="learning-action" data-daily-action="check-sentence">Check sentence</button><button type="button" class="learning-action alt" data-daily-action="reset-sentence">Reset words</button></div><div id="dailyFeedbackArea" aria-live="polite"></div>';
  }else if(mode==="gap"){
-  document.getElementById("dailyTask").innerHTML='<div class="learning-question">'+task[0]+'</div><input class="learning-input" id="dailyInput" placeholder="Type the missing word" autocomplete="off"><button class="learning-action" onclick="checkDailyAnswer('+JSON.stringify(task[1])+')">Check answer</button><div id="dailyFeedbackArea"></div>';
+  window.dailyExpectedAnswer=task[1];
+  area.innerHTML='<div class="learning-question">'+task[0]+'</div><input class="learning-input" id="dailyInput" placeholder="Type the missing word" autocomplete="off"><button type="button" class="learning-action" data-daily-action="check-answer">Check answer</button><div id="dailyFeedbackArea" aria-live="polite"></div>';
  }else{
-  document.getElementById("dailyTask").innerHTML='<p class="learning-muted">Listen to the word, then type what you hear.</p><div class="learning-actions"><button class="learning-action alt" onclick="sayLearningWord('+JSON.stringify(task[0])+')">🔊 Listen to the word</button></div><p class="learning-muted" id="dailyAudioStatus" aria-live="polite">Press the speaker to hear the word.</p><input class="learning-input" id="dailyInput" placeholder="Type the word" autocomplete="off"><button class="learning-action" onclick="checkDailyAnswer('+JSON.stringify(task[0])+')">Check spelling</button><div id="dailyFeedbackArea"></div>';
+  window.dailyExpectedAnswer=task[0];
+  area.innerHTML='<p class="learning-muted">Listen to the word, then type what you hear.</p><div class="learning-actions"><button type="button" class="learning-action alt" data-daily-action="listen">🔊 Listen to the word</button></div><p class="learning-muted" id="dailyAudioStatus" aria-live="polite">Press the speaker to hear the word.</p><input class="learning-input" id="dailyInput" placeholder="Type the word" autocomplete="off" spellcheck="false"><button type="button" class="learning-action" data-daily-action="check-answer">Check spelling</button><div id="dailyFeedbackArea" aria-live="polite"></div>';
  }
-}
-function shuffleLearning(a){return a.slice().sort(()=>Math.random()-.5)}
-function dailyPickWord(i){const b=document.querySelectorAll("#dailyTask .learning-word")[i];if(!b||b.classList.contains("used"))return;b.classList.add("used");learningSelected.push(window.dailyWords[i]);const out=document.getElementById("dailySentence");if(out)out.textContent=learningSelected.join(" ")}
-function normalizeLearningAnswer(value){return String(value||"").toLowerCase().trim().replace(/[’']/g,"'").replace(/\s+([.,!?;:])/g,"$1").replace(/\s+/g," ")}
-function checkDailySentence(){const ok=normalizeLearningAnswer(learningSelected.join(" "))===normalizeLearningAnswer(window.dailyTarget);dailyFeedback(ok,window.dailyTarget)}
-function checkDailyAnswer(answer){const el=document.getElementById("dailyInput");if(!el||!el.value.trim()){dailyFeedback(false,answer,"Please type an answer first.");return}dailyFeedback(normalizeLearningAnswer(el.value)===normalizeLearningAnswer(answer),answer)}
-function resetDailySentence(){learningSelected=[];document.querySelectorAll("#dailyTask .learning-word").forEach(b=>b.classList.remove("used"));const out=document.getElementById("dailySentence");if(out)out.textContent="Tap words to build your sentence."}
-function dailyFeedback(ok,answer,message){
- const p=learningProgress();p.attempts++;if(ok){p.correct++;p.completed++;p.lastDay=learningToday();if(!p.days.includes(p.lastDay))p.days.push(p.lastDay)}saveLearningProgress(p);
- const area=document.getElementById("dailyFeedbackArea")||document.getElementById("dailyTask");const old=area.querySelector(".learning-feedback");if(old)old.remove();
- const feedback=document.createElement("div");feedback.className="learning-feedback "+(ok?"":"wrong");feedback.textContent=ok?"✓ Correct! You completed today’s challenge.":(message||"✗ Not quite. Try again.");
- if(!ok&&message!=="Please type an answer first."){const hint=document.createElement("p");hint.textContent="Try once more. Your answer has not been submitted as complete.";feedback.appendChild(hint)}
- area.appendChild(feedback);if(ok)document.getElementById("dailyTask").querySelectorAll("button,input").forEach(el=>el.disabled=true);
+ area.addEventListener("click",function(event){
+  const wordButton=event.target.closest("[data-daily-word]");
+  if(wordButton){dailyPickWord(Number(wordButton.dataset.dailyWord));return}
+  const actionButton=event.target.closest("[data-daily-action]");
+  if(!actionButton)return;
+  const action=actionButton.dataset.dailyAction;
+  if(action==="check-sentence")checkDailySentence();
+  else if(action==="reset-sentence")resetDailySentence();
+  else if(action==="check-answer")checkDailyAnswer(window.dailyExpectedAnswer);
+  else if(action==="listen")sayLearningWord(window.dailyExpectedAnswer);
+ });
+ const input=document.getElementById("dailyInput");
+ if(input)input.addEventListener("keydown",event=>{if(event.key==="Enter")checkDailyAnswer(window.dailyExpectedAnswer)});
 }
 function renderSentenceBuilder(panel){
  const tasks=learningSets[learningLevel].sentences,task=tasks[learningTaskIndex%tasks.length];learningSelected=[];
