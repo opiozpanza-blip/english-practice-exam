@@ -923,7 +923,7 @@ learningSets.B2.gaps.push(["The plan was rejected ___ it was too costly.","becau
 learningSets.C1.gaps.push(["The proposal was met with ___ opposition.","considerable"],["Her explanation was clear and ___.","persuasive"],["The findings should be interpreted with ___.","caution"],["The committee has yet to reach a ___.","consensus"],["His remarks were widely ___ as offensive.","regarded"],["The new rules are intended to ___ transparency.","promote"],["The evidence does not ___ that conclusion.","support"],["The project was abandoned due to financial ___.","constraints"],["The article draws a useful ___ between the two theories.","distinction"],["She was praised for her ___ approach.","pragmatic"],["The changes are likely to have far-reaching ___.","implications"],["The results remain largely ___.","inconclusive"]);
 learningSets.C2.gaps.push(["The argument is superficially convincing, but ultimately ___.","untenable"],["His account was so ___ that it raised further questions.","ambiguous"],["The ruling set a ___ for future cases.","precedent"],["The report offers a ___ assessment of the situation.","nuanced"],["Her criticism was both incisive and ___.","constructive"],["The two accounts are not necessarily ___.","incompatible"],["The evidence was insufficient to ___ the claim.","substantiate"],["The changes were introduced with little prior ___.","consultation"],["His response was deliberately ___.","equivocal"],["The policy has had unintended ___.","repercussions"],["The author challenges the ___ assumptions of the debate.","underlying"],["The distinction is subtle but ___.","significant"]);
 
-let learningLevel="A1",learningMode="dashboard",learningTaskIndex=0,learningSentenceWords=[],learningSelected=[],learningMatchSelection=[],learningMatched=0,learningDailyDone=false;
+let learningLevel="A1",learningMode="dashboard",learningTaskIndex=0,learningSentenceWords=[],learningSelected=[],learningMatchSelection=[],learningMatched=0,learningDailyDone=false,learningMatchBatch=0;
 function learningProgress(){
  try{
   const raw=JSON.parse(localStorage.getItem("englishLearningProgress")||"{}");
@@ -931,10 +931,13 @@ function learningProgress(){
  }catch(e){return {completed:0,correct:0,attempts:0,days:[],lastDay:""}}
 }
 function learningToday(){return new Date().toLocaleDateString("en-CA")}
+function saveLearningProgress(progress){try{localStorage.setItem("englishLearningProgress",JSON.stringify(progress))}catch(e){}}
+function markLearningResult(ok){const p=learningProgress();p.attempts++;if(ok){p.correct++;p.completed++}saveLearningProgress(p)}
+
 function openLearningZone(){["home","quiz","finish","travel","speaking"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add("hidden")});document.getElementById("learningZone").classList.remove("hidden");openLearningTool("dashboard",document.querySelector(".learning-tab"))}
 function openLearningTool(mode,button){learningMode=mode;document.querySelectorAll(".learning-tab").forEach(b=>b.classList.toggle("active",b===button));renderLearningTool()}
 function learningLevelButtons(){return '<div class="learning-level">'+Object.keys(learningSets).map(l=>'<button class="'+(l===learningLevel?'active':'')+'" onclick="setLearningLevel(\''+l+'\')">'+l+'</button>').join("")+'</div>'}
-function setLearningLevel(level){learningLevel=level;learningTaskIndex=0;learningSelected=[];learningMatchSelection=[];renderLearningTool()}
+function setLearningLevel(level){learningLevel=level;learningTaskIndex=0;learningSelected=[];learningMatchSelection=[];learningMatchBatch=0;renderLearningTool()}
 function renderLearningTool(){
  const panel=document.getElementById("learningPanel");if(!panel)return;
  if(learningMode==="dashboard"){
@@ -983,18 +986,27 @@ function renderSentenceBuilder(panel){
 }
 function pickSentenceWord(i){const b=document.querySelectorAll("#learningPanel .learning-word")[i];if(!b||b.classList.contains("used"))return;b.classList.add("used");learningSelected.push(window.sentenceWords[i]);document.getElementById("sentenceAnswer").textContent=learningSelected.join(" ")}
 function resetSentence(){learningSelected=[];renderSentenceBuilder(document.getElementById("learningPanel"))}
-function checkSentence(){const answer=normalizeLearningAnswer(learningSelected.join(" ")),target=normalizeLearningAnswer(window.sentenceTarget),ok=answer===target;markLearningResult(ok);const feedback=document.getElementById("sentenceFeedback");feedback.innerHTML='<div class="learning-feedback '+(ok?'':'wrong')+'">'+(ok?'✓ Perfect sentence!':'Not quite. Correct sentence: <strong>'+window.sentenceTarget+'</strong>')+'</div><button class="learning-action" onclick="learningTaskIndex++;renderLearningTool()">Next sentence</button>'}
+function checkSentence(){
+ const feedback=document.getElementById("sentenceFeedback");if(!feedback)return;
+ if(!learningSelected.length){feedback.innerHTML='<div class="learning-feedback wrong">Choose the words first, then check your sentence.</div>';return}
+ const answer=normalizeLearningAnswer(learningSelected.join(" ")),target=normalizeLearningAnswer(window.sentenceTarget),ok=answer===target;
+ markLearningResult(ok);
+ if(ok){feedback.innerHTML='<div class="learning-feedback">✓ Perfect sentence! Well done.</div><button class="learning-action" onclick="learningTaskIndex++;renderLearningTool()">Next sentence</button>';document.querySelectorAll("#learningPanel .learning-word").forEach(b=>b.disabled=true)}
+ else{feedback.innerHTML='<div class="learning-feedback wrong">✗ Not quite. Check the word order and try again.</div><button class="learning-action alt" onclick="resetSentence()">Try again</button>'}
+}
 function renderWordGames(panel){
  panel.innerHTML='<h2>✦ Word Games</h2><p class="learning-muted">Match English words with their Arabic meanings, or practise with missing words.</p>'+learningLevelButtons()+'<div class="learning-actions"><button class="learning-action" onclick="renderMatchingGame()">Matching Game</button><button class="learning-action alt" onclick="renderMissingWordGame()">Missing Word</button></div><div id="wordGameArea"></div>';
  renderMatchingGame();
 }
 function renderMatchingGame(){
  const area=document.getElementById("wordGameArea");if(!area)return;
- const pairs=learningSets[learningLevel].pairs.filter(p=>Array.isArray(p)&&p.length>=2);
- learningMatchSelection=[];learningMatched=0;window.matchLocked=false;
+ const allPairs=learningSets[learningLevel].pairs.filter(p=>Array.isArray(p)&&p.length>=2);
+ const start=learningMatchBatch*4,pairs=allPairs.slice(start,start+4);
+ if(!pairs.length){learningMatchBatch=0;return renderMatchingGame()}
+ learningMatchSelection=[];learningMatched=0;window.matchLocked=false;window.matchBatchPairs=pairs;window.matchBatchTotal=allPairs.length;
  const cards=shuffleLearning(pairs.map((p,i)=>({v:p[0],i,side:0})).concat(pairs.map((p,i)=>({v:p[1],i,side:1}))));
  window.matchCards=cards;
- area.innerHTML='<h3>Match each English word with its Arabic meaning</h3><p class="learning-muted">Choose two cards. A correct pair turns green.</p><div class="learning-match-grid">'+cards.map((c,i)=>'<button type="button" class="learning-match" onclick="selectMatch('+i+')">'+c.v+'</button>').join("")+'</div><p class="learning-muted" id="matchStatus">0 of '+pairs.length+' pairs matched.</p>';
+ area.innerHTML='<h3>Match these 4 words</h3><p class="learning-muted">Batch '+(learningMatchBatch+1)+' · Words '+(start+1)+'–'+(start+pairs.length)+' of '+allPairs.length+'. Choose two cards to make a pair.</p><div class="learning-match-grid">'+cards.map((c,i)=>'<button type="button" class="learning-match" onclick="selectMatch('+i+')">'+c.v+'</button>').join("")+'</div><p class="learning-muted" id="matchStatus">0 of '+pairs.length+' pairs matched.</p><div id="matchBatchNext"></div>';
 }
 function selectMatch(i){
  if(window.matchLocked)return;
@@ -1005,9 +1017,14 @@ function selectMatch(i){
  const [a,b]=learningMatchSelection;window.matchLocked=true;
  if(a.pair===b.pair&&a.side!==b.side){
   [a.i,b.i].forEach(k=>{buttons[k].classList.remove("selected");buttons[k].classList.add("done");buttons[k].disabled=true});
-  learningMatched++;const total=learningSets[learningLevel].pairs.length,status=document.getElementById("matchStatus");
-  if(status)status.textContent=learningMatched===total?"✓ All "+total+" pairs matched!":learningMatched+" of "+total+" pairs matched. Great work!";
-  if(learningMatched===total){markLearningResult(true);if(status)status.textContent="✓ Excellent! You matched every pair."}
+  learningMatched++;const total=window.matchBatchPairs.length,status=document.getElementById("matchStatus");
+  if(status)status.textContent=learningMatched===total?"✓ All 4 pairs matched!":learningMatched+" of "+total+" pairs matched. Great work!";
+  markLearningResult(true);
+  if(learningMatched===total){
+   if(status)status.textContent="✓ Excellent! You finished this batch.";
+   const next=document.getElementById("matchBatchNext"),last=(learningMatchBatch+1)*4>=window.matchBatchTotal;
+   if(next)next.innerHTML='<button class="learning-action" onclick="learningMatchBatch='+(last?'0':'learningMatchBatch+1')+';renderMatchingGame()">'+(last?'Start again from the first batch':'Load the next 4 words')+'</button>';
+  }
   learningMatchSelection=[];window.matchLocked=false;
  }else{
   const status=document.getElementById("matchStatus");if(status)status.textContent="Not a match. Look carefully and try again.";
