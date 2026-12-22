@@ -512,6 +512,35 @@ let travelVocabularyPage=0;
 function renderTravelLesson(){
  const lesson=travelData[travelLevel][travelTopic],box=document.getElementById("travelLesson");box.innerHTML="";
  const title=document.createElement("h2");title.textContent=travelLevel+" · "+lesson.t;box.appendChild(title);
+ if(/airport/i.test(lesson.t)){
+  const gallery=document.createElement("div");
+  gallery.className="airport-photo-gallery";
+  gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0 24px;";
+  const airportPhotos=[
+   ["Check-in desk","https://images.unsplash.com/photo-1762818084167-5124352f667b?auto=format&fit=crop&w=1000&q=80","https://unsplash.com/photos/empty-airport-terminal-with-rows-of-check-in-counters-PRUoak89kCQ"],
+   ["Security check","https://images.unsplash.com/photo-1698760000085-1b0af6df057e?auto=format&fit=crop&w=1000&q=80","https://unsplash.com/photos/a-black-and-white-photo-of-people-in-an-airport-rBKkZiQc4rE"],
+   ["Departure board","https://images.unsplash.com/photo-1794792479991-8ac6290d51e5?auto=format&fit=crop&w=1000&q=80","https://unsplash.com/photos/travelers-looking-at-airport-departures-board-ZL2WyDaq56Y"],
+   ["Boarding gate","https://images.unsplash.com/photo-1762943771561-bab2d856ac2a?auto=format&fit=crop&w=1000&q=80","https://unsplash.com/photos/passengers-boarding-an-airplane-at-an-airport-Wm3cNh73g6I"],
+   ["Baggage claim","https://images.unsplash.com/photo-1683581589510-8e526b6dca89?auto=format&fit=crop&w=1000&q=80","https://unsplash.com/photos/an-empty-baggage-claim-area-at-an-airport-Ch53bKxmnf4"]
+  ];
+  airportPhotos.forEach(([caption,src,source])=>{
+   const card=document.createElement("div");
+   card.style.cssText="overflow:hidden;border-radius:14px;background:#fff;box-shadow:0 3px 12px rgba(20,50,90,.12);";
+   const img=document.createElement("img");
+   img.src=src;img.alt=caption+" at an airport";img.loading="lazy";
+   img.style.cssText="display:block;width:100%;height:145px;object-fit:cover;";
+   img.onerror=()=>{img.alt=caption+" photo could not be loaded";img.style.display="none";};
+   const label=document.createElement("div");
+   label.style.cssText="padding:10px 12px;font-weight:700;color:#24456b;";
+   label.textContent=caption;
+   const credit=document.createElement("a");
+   credit.href=source;credit.target="_blank";credit.rel="noopener noreferrer";
+   credit.textContent="Photo: Unsplash";
+   credit.style.cssText="display:block;padding:0 12px 11px;font-size:12px;color:#52749a;";
+   card.append(img,label,credit);gallery.appendChild(card);
+  });
+  box.appendChild(gallery);
+ }
  const words=getTravelVocabulary(), pageSize=8, pageCount=Math.max(1,Math.ceil(words.length/pageSize));
  travelVocabularyPage=Math.min(travelVocabularyPage,pageCount-1);
  const controls=document.createElement("div");controls.className="travel-word-controls";
