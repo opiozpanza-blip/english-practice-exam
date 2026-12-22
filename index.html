@@ -177,6 +177,21 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{outline:3px 
 .speaking-result .matched{color:#16834f;font-weight:700}.speaking-word-feedback .matched{color:#16834f;font-weight:800}.speaking-word-feedback .missed{color:#c62828;font-weight:800;text-decoration:underline;text-decoration-color:#c62828}
 .speaking-note{font-size:13px;color:#667085;line-height:1.55}
 .speaking-transcript{min-height:48px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:white;line-height:1.6}
+
+/* Polished speaking feedback cards */
+.speaking-result{background:#fff!important;border:1px solid #dbe4f2!important;border-radius:18px!important;padding:20px!important;box-shadow:0 8px 24px rgba(42,65,110,.08)!important;display:grid;gap:13px!important}
+.speaking-feedback-title{margin:0!important;font-size:22px!important;color:#263e68!important;padding-bottom:10px;border-bottom:1px solid #e7edf6}
+.speaking-match-score{margin:0!important;padding:12px 15px!important;border-radius:12px!important;background:linear-gradient(110deg,#edf4ff,#f2edff)!important;color:#314e86!important}
+.speaking-match-score strong{font-size:19px}
+.speaking-section-label{margin:5px 0 -6px!important;font-weight:800!important;color:#354b70!important}
+.speaking-word-feedback{background:#f8faff!important;border:1px solid #e1e9f5!important;border-radius:12px!important;padding:15px!important;line-height:2!important;overflow-wrap:anywhere}
+.speaking-missing-words{margin:0!important;padding:10px 13px!important;border-radius:10px!important;background:#fff7e9!important;color:#79521e!important}
+.speaking-model-answer{background:#f3f7ff!important;border-left:4px solid #6286d8!important;border-radius:10px!important}
+.speaking-corrected-answer{background:#edf8f1!important;border:1px solid #cde9d7!important;color:#205d3b!important;font-weight:700!important}
+.speaking-result .speak-primary{width:fit-content;max-width:100%;padding:12px 17px!important;border-radius:11px!important}
+.speaking-result .speaking-note{margin:0!important}
+#speakingPlayback{padding:14px;background:#f5f8ff;border:1px solid #e0e8f5;border-radius:13px}
+#speakingPlayback audio{width:100%;margin-bottom:8px}
 </style></head><body>
 <main class="card">
  <section id="home">
@@ -654,7 +669,7 @@ async function startSpeakingRecording(){
    playback.appendChild(play);
    status.textContent="Recording saved. Press “Play my recording” to hear your voice.";
    document.getElementById("speakingStop").disabled=true;
-   const resultBox=document.getElementById("speakingResult");if(resultBox)resultBox.textContent="Finishing your speech transcript before checking your English…";
+   const resultBox=document.getElementById("speakingResult");if(resultBox)resultBox.textContent="Preparing your speaking feedback…";
    if(!speakingRecognition)finishSpeakingAssessment();else speakingAssessmentTimer=setTimeout(()=>finishSpeakingAssessment(),5000);
   };
   speakingRecorder.start(250);speakingRecording=true;
@@ -680,17 +695,17 @@ function assessSpeakingAnswer(){
  const answer=speakingPrompts[speakingLevel][speakingIndex][1],box=document.getElementById("speakingResult");if(!box)return;
  const heard=(speakingFinalText||speakingTranscript||"").trim();
  if(!heard){box.innerHTML='<p class="speaking-note">We could not create a transcript. You can still listen to your recording and compare it with the example answer.</p><div class="speaking-answer"></div>';box.querySelector(".speaking-answer").textContent="Example answer: "+answer;return;}
- const clean=s=>s.toLowerCase().replace(/[^a-z\\s']/g," ").split(/\\s+/).filter(Boolean);
+ const clean=s=>s.toLowerCase().replace(/[^a-z\s']/g," ").split(/\s+/).filter(Boolean);
  const expected=clean(answer),actual=clean(heard),heardSet=new Set(actual),matched=expected.filter(w=>heardSet.has(w)),missing=[...new Set(expected.filter(w=>!heardSet.has(w)))],pct=Math.round(matched.length/Math.max(1,expected.length)*100);
- const title=document.createElement("h3");title.textContent="Practice feedback";
- const score=document.createElement("p");score.innerHTML="<strong>"+pct+"% word match</strong> <span class='speaking-note'>(approximate comparison with the example, not a pronunciation grade)</span>";
- const heardP=document.createElement("p");heardP.textContent="Your words (green = found in the example, red = different or possibly incorrect):";
+ const title=document.createElement("h3");title.textContent="Your speaking feedback";title.className="speaking-feedback-title";
+ const score=document.createElement("p");score.innerHTML="<strong>"+pct+"% of example words matched</strong> <span class='speaking-note'>This checks key words, not pronunciation.</span>";score.className="speaking-match-score";
+ const heardP=document.createElement("p");heardP.textContent="What we heard";heardP.className="speaking-section-label";
  const wordFeedback=document.createElement("div");wordFeedback.className="speaking-answer speaking-word-feedback";
  const expectedWords=new Set(clean(answer));
  actual.forEach((word,index)=>{const span=document.createElement("span");span.className=expectedWords.has(word)?"matched":"missed";span.textContent=word+(index<actual.length-1?" ":"");wordFeedback.appendChild(span);});
- const advice=document.createElement("p");advice.textContent=missing.length?"Words from the example you did not say: "+missing.slice(0,12).join(", "):"Good work! All the key words in the example were heard.";
- const model=document.createElement("div");model.className="speaking-answer";model.textContent="Example answer: "+answer;
- const correctionTitle=document.createElement("h3");correctionTitle.textContent="English grammar and spelling correction";
+ const advice=document.createElement("p");advice.textContent=missing.length?"Words to practise: "+missing.slice(0,12).join(", "):"Excellent! You included all the key words from the example.";advice.className="speaking-note speaking-missing-words";
+ const model=document.createElement("div");model.className="speaking-answer";model.textContent="Example answer: "+answer;model.className="speaking-answer speaking-model-answer";
+ const correctionTitle=document.createElement("h3");correctionTitle.textContent="Grammar check";correctionTitle.className="speaking-section-label";
  const correctionStatus=document.createElement("p");correctionStatus.className="speaking-note";correctionStatus.textContent="Checking your sentence…";
  box.append(title,score,heardP,wordFeedback,advice,model,correctionTitle,correctionStatus);
  correctSpokenEnglish(heard,box,correctionStatus);
@@ -709,12 +724,11 @@ async function correctSpokenEnglish(heard,box,status){
    if(replacement!==undefined)corrected=corrected.slice(0,match.offset)+replacement+corrected.slice(match.offset+match.length);
   });
   status.textContent=matches.length?"Here is a suggested correction. Review it and practise saying it aloud:":"No grammar or spelling problems were found by the checker. That does not guarantee the sentence is perfect.";
-  const heardLine=document.createElement("p");heardLine.textContent="Your sentence: "+heard;
-  const correctedLine=document.createElement("div");correctedLine.className="speaking-answer";correctedLine.textContent="Suggested corrected sentence: "+corrected;
-  const note=document.createElement("p");note.className="speaking-note";note.textContent="Grammar suggestions are automatic and may not understand your full meaning. You can edit your sentence by recording again. Checker: LanguageTool.";
-  const toolLink=document.createElement("a");toolLink.href="https://languagetool.org";toolLink.target="_blank";toolLink.rel="noopener";toolLink.textContent="LanguageTool grammar checker";toolLink.style.display="inline-block";toolLink.style.marginTop="6px";
+  const heardLine=document.createElement("p");heardLine.textContent="Your sentence";heardLine.className="speaking-section-label";
+  const correctedLine=document.createElement("div");correctedLine.className="speaking-answer";correctedLine.textContent=corrected;correctedLine.className="speaking-answer speaking-corrected-answer";
+  const note=document.createElement("p");note.className="speaking-note";note.textContent="Automatic suggestions can miss context. Record again if you would like to try another answer.";
   const speakButton=document.createElement("button");speakButton.className="speak-primary";speakButton.textContent="▶ Hear the corrected sentence";speakButton.onclick=()=>speakSpeaking(corrected);
-  box.append(heardLine,correctedLine,speakButton,note,toolLink);
+  box.append(heardLine,correctedLine,speakButton,note);
  }catch(error){
   status.textContent=(error&&error.message)||"The grammar checker could not connect. Please try again in a moment.";
   const fallback=document.createElement("p");fallback.className="speaking-note";fallback.textContent="You can still listen to your recording and compare it with the example answer.";
