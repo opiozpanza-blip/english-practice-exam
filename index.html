@@ -651,11 +651,39 @@ function assessSpeakingAnswer(){
  const clean=s=>s.toLowerCase().replace(/[^a-z\\s']/g," ").split(/\\s+/).filter(Boolean);
  const expected=clean(answer),actual=clean(heard),heardSet=new Set(actual),matched=expected.filter(w=>heardSet.has(w)),missing=[...new Set(expected.filter(w=>!heardSet.has(w)))],pct=Math.round(matched.length/Math.max(1,expected.length)*100);
  const title=document.createElement("h3");title.textContent="Practice feedback";
- const score=document.createElement("p");score.innerHTML="<strong>"+pct+"% word match</strong> <span class='speaking-note'>(approximate transcript comparison, not a pronunciation grade)</span>";
- const heardP=document.createElement("p");heardP.textContent="Transcript: "+heard;
- const advice=document.createElement("p");advice.textContent=missing.length?"Practise these words, then record again: "+missing.slice(0,10).join(", "):"Great! The recogniser heard all the key words in the example.";
+ const score=document.createElement("p");score.innerHTML="<strong>"+pct+"% word match</strong> <span class='speaking-note'>(approximate comparison with the example, not a pronunciation grade)</span>";
+ const heardP=document.createElement("p");heardP.textContent="What you said: "+heard;
+ const advice=document.createElement("p");advice.textContent=missing.length?"Compare your answer with the example and practise any missing key words: "+missing.slice(0,10).join(", "):"Good effort! The recogniser heard the key words in the example.";
  const model=document.createElement("div");model.className="speaking-answer";model.textContent="Example answer: "+answer;
- box.append(title,score,heardP,advice,model);
+ const correctionTitle=document.createElement("h3");correctionTitle.textContent="English grammar and spelling correction";
+ const correctionStatus=document.createElement("p");correctionStatus.className="speaking-note";correctionStatus.textContent="Checking your sentence…";
+ box.append(title,score,heardP,advice,model,correctionTitle,correctionStatus);
+ correctSpokenEnglish(heard,box,correctionStatus);
+}
+async function correctSpokenEnglish(heard,box,status){
+ try{
+  if(heard.length>20000)throw new Error("Your answer is too long for the free checker. Please record a shorter answer.");
+  const data=new URLSearchParams();data.set("text",heard);data.set("language","en-US");data.set("level","default");
+  const response=await fetch("https://api.languagetool.org/v2/check",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:data.toString()});
+  if(!response.ok)throw new Error("The grammar checker is temporarily unavailable.");
+  const result=await response.json();
+  let corrected=heard;
+  const matches=(result.matches||[]).slice().sort((a,b)=>b.offset-a.offset);
+  matches.forEach(match=>{
+   const replacement=match.replacements&&match.replacements[0]&&match.replacements[0].value;
+   if(replacement!==undefined)corrected=corrected.slice(0,match.offset)+replacement+corrected.slice(match.offset+match.length);
+  });
+  status.textContent=matches.length?"Here is a suggested correction. Review it and practise saying it aloud:":"No grammar or spelling problems were found by the checker. That does not guarantee the sentence is perfect.";
+  const heardLine=document.createElement("p");heardLine.textContent="Your sentence: "+heard;
+  const correctedLine=document.createElement("div");correctedLine.className="speaking-answer";correctedLine.textContent="Suggested corrected sentence: "+corrected;
+  const note=document.createElement("p");note.className="speaking-note";note.textContent="Grammar suggestions are automatic and may not understand your full meaning. You can edit your sentence by recording again.";
+  const speakButton=document.createElement("button");speakButton.className="speak-primary";speakButton.textContent="▶ Hear the corrected sentence";speakButton.onclick=()=>speakSpeaking(corrected);
+  box.append(heardLine,correctedLine,speakButton,note);
+ }catch(error){
+  status.textContent=(error&&error.message)||"The grammar checker could not connect. Please try again in a moment.";
+  const fallback=document.createElement("p");fallback.className="speaking-note";fallback.textContent="You can still listen to your recording and compare it with the example answer.";
+  box.appendChild(fallback);
+ }
 }
 function speakSpeaking(text){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";speechSynthesis.speak(u);}
 window.openSpeaking=openSpeaking;
