@@ -566,7 +566,7 @@ const speakingPrompts={
   ["Does globalisation strengthen or weaken cultural identity?","Globalisation can expose communities to new ideas and opportunities, yet it may also place pressure on local traditions. Cultural identity is not necessarily weakened, provided communities have the means to preserve and reinterpret their heritage."]
  ]
 };
-let speakingLevel="A1", speakingIndex=0, speakingRecorder=null, speakingChunks=[], speakingAudioUrl=null, speakingRecognition=null, speakingTranscript="", speakingFinalText="", speakingRecording=false;
+let speakingLevel="A1", speakingIndex=0, speakingRecorder=null, speakingChunks=[], speakingAudioUrl=null, speakingRecognition=null, speakingTranscript="", speakingFinalText="", speakingRecording=false, speakingRecorderDone=false, speakingRecognitionDone=true, speakingAssessmentTimer=null;
 function openSpeaking(){
  ["home","quiz","finish","travel"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  document.getElementById("speaking").classList.remove("hidden");
