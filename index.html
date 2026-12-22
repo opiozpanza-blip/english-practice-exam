@@ -1081,6 +1081,14 @@ function init(){
  const container=document.getElementById("levels");
  Object.keys(banks).forEach(level=>{const b=document.createElement("button");b.className="level-btn";const count=banks[level].length;const used=getUsed(level).length;b.innerHTML=`${level}<small>${LEVEL_INFO[level]} · ${Math.max(0,count-used)} fresh questions left</small>`;b.onclick=()=>startExam(level);container.appendChild(b)});
 }
+// Make Learning Zone handlers explicit globals for every inline button.
+Object.assign(window,{
+ openLearningZone,openLearningTool,setLearningLevel,
+ renderLearningTool,renderLearningDaily,checkDailySentence,checkDailyAnswer,
+ dailyPickWord,resetDailySentence,checkSentence,pickSentenceWord,resetSentence,
+ renderWordGames,renderMatchingGame,selectMatch,renderMissingWordGame,checkMissingWord,
+ renderSpelling,sayLearningWord,checkSpelling,markLearningResult
+});
 // Expose navigation handlers for the home-page buttons.
 window.openTravel = openTravel;
 window.showHome = showHome;
