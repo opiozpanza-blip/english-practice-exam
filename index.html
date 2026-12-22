@@ -352,9 +352,9 @@ function renderTravelLesson(){
  const dialogue=document.createElement("div");dialogue.className="travel-dialogue";
  lesson.d.forEach(([speaker,line])=>{const p=document.createElement("p");const strong=document.createElement("strong");strong.textContent=speaker+": ";p.append(strong,document.createTextNode(line));dialogue.appendChild(p);});
  box.appendChild(dialogue);
- const th=document.createElement("h3");th.textContent="Vocabulary and listening test";box.appendChild(th);
- const info=document.createElement("p");info.textContent="Listen to a word and choose the English word you hear.";box.appendChild(info);
- const startButton=document.createElement("button");startButton.className="travel-btn";startButton.textContent="Start this lesson's test";startButton.onclick=startTravelTest;box.appendChild(startButton);
+ const th=document.createElement("h3");th.textContent="Conversation listening test";box.appendChild(th);
+ const info=document.createElement("p");info.textContent="Listen to a conversation between people, then answer questions about what they said.";box.appendChild(info);
+ const startButton=document.createElement("button");startButton.className="travel-btn";startButton.textContent="Start conversation test";startButton.onclick=startTravelTest;box.appendChild(startButton);
  const test=document.createElement("div");test.id="travelTest";test.className="travel-panel";box.appendChild(test);
 }
 function init(){
