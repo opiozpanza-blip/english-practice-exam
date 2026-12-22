@@ -569,9 +569,9 @@ const speakingPrompts={
 let speakingLevel="A1", speakingIndex=0, speakingRecorder=null, speakingChunks=[], speakingAudioUrl=null, speakingRecordedBlob=null, speakingRecognition=null, speakingTranscript="", speakingFinalText="", speakingRecording=false;
 function openSpeaking(){
  document.getElementById("home").classList.add("hidden");
- document.getElementById("exam").classList.add("hidden");
+ document.getElementById("quiz").classList.add("hidden");
+ document.getElementById("finish").classList.add("hidden");
  document.getElementById("travel").classList.add("hidden");
- document.getElementById("travelTest").classList.add("hidden");
  document.getElementById("speaking").classList.remove("hidden");
  const levels=document.getElementById("speakingLevels");levels.innerHTML="";
  Object.keys(speakingPrompts).forEach(level=>{const b=document.createElement("button");b.className="travel-level";b.textContent=level;b.onclick=()=>{speakingLevel=level;speakingIndex=0;renderSpeakingPrompt();};levels.appendChild(b);});
