@@ -289,11 +289,11 @@ function stopTravelSpeech(){
  synth.onvoiceschanged=null;
  if(travelVoiceTimer){clearTimeout(travelVoiceTimer);travelVoiceTimer=null;}
  if(travelActiveUtterance){travelActiveUtterance.onend=null;travelActiveUtterance.onerror=null;travelActiveUtterance=null;}
- // Chrome can occasionally keep speaking after a single cancel; pause and cancel twice.
+ // Cancel only the previous audio. A delayed cancel can accidentally stop
+ // the new word or conversation that starts immediately after this function.
  try{synth.pause();}catch(e){}
  try{synth.cancel();}catch(e){}
- const stoppedSession=travelSpeechSession;
- setTimeout(()=>{if(stoppedSession===travelSpeechSession){try{synth.cancel();synth.resume();}catch(e){}}},60);
+ try{synth.resume();}catch(e){}
 }
 function speakTravel(text){
  if(!("speechSynthesis" in window)){alert("Audio is not supported in this browser.");return;}
