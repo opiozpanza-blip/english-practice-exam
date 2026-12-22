@@ -213,12 +213,31 @@ let travelTestQuestions=[],travelTestIndex=0,travelTestScore=0,travelTestAnswers
 function shuffleTravel(items){return [...items].sort(()=>Math.random()-0.5);}
 function startTravelTest(){
  const lesson=travelData[travelLevel][travelTopic];
- const vocab=getTravelVocabulary();
- const pool=vocab.map(([text,meaning])=>({audio:text,answer:text,meaning,type:"Word"}));
- lesson.p.forEach(([text,meaning])=>pool.push({audio:text,answer:text,meaning,type:"Phrase"}));
- lesson.d.forEach(([speaker,line])=>{if(line.length>8)pool.push({audio:line,answer:line,meaning:"Listen for the full sentence and recognise what the speaker says.",type:"Conversation"});});
- const chosen=shuffleTravel(pool).slice(0,10);
- travelTestQuestions=chosen.map(q=>{const alternatives=shuffleTravel(pool.filter(x=>x.answer!==q.answer)).slice(0,3).map(x=>x.answer);return {...q,choices:shuffleTravel([q.answer,...alternatives])};});
+ const dialogue=lesson.d||[];
+ const spoken=dialogue.map(([speaker,line])=>speaker+": "+line).join(". ");
+ const dialoguePool=dialogue.filter(x=>x[1]&&x[1].trim().length>0);
+ const questions=[];
+ if(dialoguePool.length>=2){
+  const turns=shuffleTravel(dialoguePool).slice(0,Math.min(5,dialoguePool.length));
+  turns.forEach(([speaker,line])=>{
+   const alternatives=shuffleTravel(dialoguePool.filter(x=>x[1]!==line)).slice(0,3).map(x=>x[1]);
+   if(alternatives.length===3)questions.push({
+    type:"Dialogue comprehension",
+    audio:spoken,
+    answer:line,
+    choices:shuffleTravel([line,...alternatives]),
+    meaning:"Listen to the complete conversation and identify the exact sentence spoken by "+speaker+"."
+   });
+  });
+ }
+ travelTestQuestions=questions;
+ if(travelTestQuestions.length===0){
+  const vocab=getTravelVocabulary();
+  const pool=vocab.map(([text,meaning])=>({audio:text,answer:text,meaning,type:"Word"}));
+  lesson.p.forEach(([text,meaning])=>pool.push({audio:text,answer:text,meaning,type:"Phrase"}));
+  const chosen=shuffleTravel(pool).slice(0,10);
+  travelTestQuestions=chosen.map(q=>{const alternatives=shuffleTravel(pool.filter(x=>x.answer!==q.answer)).slice(0,3).map(x=>x.answer);return {...q,choices:shuffleTravel([q.answer,...alternatives])};});
+ }
  travelTestIndex=0;travelTestScore=0;travelTestAnswers=[];travelAudioPlays=0;renderTravelTest();
 }
 function renderTravelTest(){
@@ -237,7 +256,7 @@ function renderTravelTest(){
  const q=travelTestQuestions[travelTestIndex],progress=document.createElement("div");progress.className="listening-progress";
  const fill=document.createElement("div");fill.style.width=((travelTestIndex/total)*100)+"%";progress.appendChild(fill);box.appendChild(progress);
  const meta=document.createElement("div");meta.className="listening-meta";meta.textContent="QUESTION "+(travelTestIndex+1)+" OF "+total+" · "+q.type.toUpperCase();box.appendChild(meta);
- const prompt=document.createElement("h3");prompt.textContent=q.type==="Conversation"?"Listen to the speaker. What did you hear?":q.type==="Phrase"?"Listen carefully. Which phrase do you hear?":"Listen carefully. Which word do you hear?";box.appendChild(prompt);
+ const prompt=document.createElement("h3");prompt.textContent=q.type==="Dialogue comprehension"?"Listen to the whole conversation. Which sentence did the speaker say?":q.type==="Conversation"?"Listen to the speaker. What did you hear?":q.type==="Phrase"?"Listen carefully. Which phrase do you hear?":"Listen carefully. Which word do you hear?";box.appendChild(prompt);
  const audioCard=document.createElement("div");audioCard.className="listening-audio-card";
  const play=document.createElement("button");play.className="listening-play";play.textContent="▶  Play audio";play.onclick=()=>{speakTravel(q.audio);travelAudioPlays++;play.textContent="▶  Play audio again";};
  const hint=document.createElement("p");hint.textContent="Replay the recording before choosing your answer.";audioCard.append(play,hint);box.appendChild(audioCard);
