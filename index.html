@@ -238,6 +238,25 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{outline:3px 
  #quiz .feedback .next{max-width:none;width:100%}
 }
 
+
+/* Bold, colourful exam answer-review cards */
+#quiz .feedback{background:linear-gradient(145deg,#f7f9ff,#fffaff 52%,#f3fbff);border:1px solid #cfd9f4;border-radius:18px;padding:20px;box-shadow:0 10px 28px rgba(45,65,120,.08)}
+#quiz .section{box-shadow:0 5px 16px rgba(38,55,105,.055)}
+#quiz .section h3{font-size:14px;font-weight:800;letter-spacing:.01em}
+#quiz .section.answer-section{background:linear-gradient(120deg,#fff4d9,#fffdf6);border:1px solid #f0d28b;border-left:5px solid #e5a52e}
+#quiz .section.answer-section h3{color:#9a6207}
+#quiz .section.correct-section{background:linear-gradient(120deg,#e3f9eb,#f8fff9);border:1px solid #aee2c2;border-left:5px solid #20a464}
+#quiz .section.correct-section h3{color:#137746}
+#quiz .section.explanation-section{background:linear-gradient(120deg,#eaf0ff,#fafbff);border:1px solid #c4d2fb;border-left:5px solid #5275df}
+#quiz .section.explanation-section h3{color:#3659b5}
+#quiz .section.examples-section{background:linear-gradient(120deg,#ffedf5,#fffafd);border:1px solid #efc1d9;border-left:5px solid #d45b9a}
+#quiz .section.examples-section h3{color:#a83270}
+#quiz .section.arabic-section{background:linear-gradient(120deg,#e4faf5,#f8fffe);border:1px solid #afe5d9;border-left:5px solid #159b91}
+#quiz .section.arabic-section h3{color:#08776e}
+#quiz .result.good{background:linear-gradient(110deg,#d9f8e6,#effdf4);border:1px solid #8bd6aa;color:#11683d}
+#quiz .result.bad{background:linear-gradient(110deg,#ffe2e0,#fff4f2);border:1px solid #efa6a0;color:#a52d2d}
+#quiz .feedback .next{font-weight:800;background:linear-gradient(110deg,#2868df,#8050d6);box-shadow:0 7px 17px rgba(73,83,173,.27)}
+
 </style></head><body>
 <main class="card">
  <section id="home">
@@ -357,8 +376,8 @@ function showFeedback(choice){
  addListSection(f,"أمثلة إضافية",item.arx,true);
  const next=document.createElement("button");next.className="next";next.textContent=index===exam.length-1?"See my result":"Next Question →";next.onclick=nextQuestion;f.appendChild(next);f.classList.remove("hidden");
 }
-function addSection(parent,title,content,isArabic=false){const s=document.createElement("div");s.className="section "+(isArabic?"arabic-section":"english-section");const h=document.createElement("h3");const headingSymbols={"Your answer":"◈","Correct answer":"✓","English explanation":"✦","Examples":"❖","الشرح بالعربية":"✦","أمثلة إضافية":"❖"};h.textContent=(headingSymbols[title]||"◆")+"  "+title;const p=document.createElement("p");p.textContent=content;if(isArabic)p.className="arabic";s.append(h,p);parent.appendChild(s)}
-function addListSection(parent,title,items,isArabic){const s=document.createElement("div");s.className="section "+(isArabic?"arabic-section":"english-section");const h=document.createElement("h3");const headingSymbols={"Examples":"❖","أمثلة إضافية":"❖"};h.textContent=(headingSymbols[title]||"◆")+"  "+title;const ul=document.createElement("ul");ul.className=isArabic?"arabic-list arabic":"examples";items.forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li)});s.append(h,ul);parent.appendChild(s)}
+function addSection(parent,title,content,isArabic=false){const s=document.createElement("div");s.className="section "+(isArabic?"arabic-section":"english-section")+" "+({"Your answer":"answer-section","Correct answer":"correct-section","English explanation":"explanation-section","الشرح بالعربية":"arabic-section","Examples":"examples-section","أمثلة إضافية":"examples-section"}[title]||"");const h=document.createElement("h3");const headingSymbols={"Your answer":"◈","Correct answer":"✓","English explanation":"✦","Examples":"❖","الشرح بالعربية":"✦","أمثلة إضافية":"❖"};h.textContent=(headingSymbols[title]||"◆")+"  "+title;const p=document.createElement("p");p.textContent=content;if(isArabic)p.className="arabic";s.append(h,p);parent.appendChild(s)}
+function addListSection(parent,title,items,isArabic){const s=document.createElement("div");s.className="section "+(isArabic?"arabic-section":"english-section")+" examples-section";const h=document.createElement("h3");const headingSymbols={"Examples":"❖","أمثلة إضافية":"❖"};h.textContent=(headingSymbols[title]||"◆")+"  "+title;const ul=document.createElement("ul");ul.className=isArabic?"arabic-list arabic":"examples";items.forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.appendChild(li)});s.append(h,ul);parent.appendChild(s)}
 function addDivider(parent){const d=document.createElement("div");d.className="divider";parent.appendChild(d)}
 function nextQuestion(){if(index<exam.length-1){index++;render()}else finishExam()}
 function finishExam(){
