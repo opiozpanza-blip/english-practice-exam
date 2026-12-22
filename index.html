@@ -204,22 +204,31 @@ const extraTravelWords={
  C1:[["customs exemption","إعفاء جمركي"],["consular services","الخدمات القنصلية"],["unforeseen circumstances","ظروف غير متوقعة"],["reservation discrepancy","اختلاف في الحجز"],["cultural sensitivity","مراعاة الاختلافات الثقافية"],["regional delicacy","طبق إقليمي"],["sustainable tourism","السياحة المستدامة"],["travel reimbursement","تعويض نفقات السفر"],["accommodation provider","مقدم خدمات الإقامة"],["border regulations","لوائح الحدود"]],
  C2:[["jurisdiction","اختصاص قضائي"],["force majeure","قوة قاهرة"],["contractual obligation","التزام تعاقدي"],["statutory entitlement","استحقاق قانوني"],["provisional arrangement","ترتيب مؤقت"],["recourse mechanism","آلية انتصاف"],["cultural convention","عرف ثقافي"],["itinerary contingency","خطة بديلة للرحلة"],["discretionary compensation","تعويض تقديري"],["regulatory compliance","الامتثال التنظيمي"]]
 };
+let travelSpeechSession=0;
+function stopTravelSpeech(){
+ travelSpeechSession++;
+ if("speechSynthesis" in window){window.speechSynthesis.cancel();window.speechSynthesis.onvoiceschanged=null;}
+}
 function speakTravel(text){
  if(!("speechSynthesis" in window)){alert("Audio is not supported in this browser.");return;}
- window.speechSynthesis.cancel();
+ stopTravelSpeech();
+ const session=travelSpeechSession;
  const queue=Array.isArray(text)?text.map((item,i)=>({line:item[1],speaker:i%2})): [{line:text,speaker:0}];
  const play=()=>{
+  if(session!==travelSpeechSession)return;
   const voices=window.speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));let index=0;
   const next=()=>{
-   if(index>=queue.length)return;
+   if(session!==travelSpeechSession||index>=queue.length)return;
    const item=queue[index++],u=new SpeechSynthesisUtterance(item.line);
    u.lang="en-US";u.rate=0.9;u.pitch=item.speaker===0?1.05:0.82;
    if(voices.length>1)u.voice=voices[item.speaker%2];else if(voices.length===1)u.voice=voices[0];
-   u.onend=next;u.onerror=next;window.speechSynthesis.speak(u);
+   u.onend=()=>{if(session===travelSpeechSession)next();};
+   u.onerror=()=>{if(session===travelSpeechSession)next();};
+   window.speechSynthesis.speak(u);
   };next();
  };
  if(window.speechSynthesis.getVoices().length)play();
- else {let started=false;const begin=()=>{if(started)return;started=true;window.speechSynthesis.onvoiceschanged=null;play();};window.speechSynthesis.onvoiceschanged=begin;setTimeout(begin,800);}
+ else {let started=false;const begin=()=>{if(started||session!==travelSpeechSession)return;started=true;window.speechSynthesis.onvoiceschanged=null;play();};window.speechSynthesis.onvoiceschanged=begin;setTimeout(begin,800);}
 }
 const listeningExtraConversations={
 A1:{d:[["Emma","Are you coming to the park after school?"],["Noah","Yes. What time shall we meet?"],["Emma","At four o'clock, near the big gate."],["Noah","Good. Should I bring my football?"],["Emma","Yes, but bring a bottle of water too."],["Noah","I can bring two bottles. Is your brother coming?"],["Emma","No, he has music class today."],["Noah","All right. I'll ask Leo to join us."],["Emma","Great. We can play until six."],["Noah","See you later!"]],q:[["Where will they meet?",["At school","Near the big gate","At Noah's house","At the shop"],"Near the big gate","Emma says they will meet near the big gate."],["What time will they meet?",["Three","Four","Five","Six"],"Four","They agree to meet at four o'clock."],["What should Noah bring?",["A book and a pen","A football and water","A jacket","A sandwich"],"A football and water","Emma asks him to bring his football and water."],["Why can't Emma's brother come?",["He is ill","He is working","He has music class","He is travelling"],"He has music class","Emma explains that her brother has music class."],["How long can they play?",["One hour","Until five","Until six","All day"],"Until six","They plan to play until six."]]},
@@ -275,6 +284,7 @@ C2:[
 let travelTestQuestions=[],travelTestIndex=0,travelTestScore=0,travelTestAnswers=[],travelAudioPlays=0;
 function shuffleTravel(items){return [...items].sort(()=>Math.random()-0.5);}
 function startTravelTest(){
+ stopTravelSpeech();
  const packs=shuffleTravel(listeningConversationSets[travelLevel]).slice(0,5);
  travelTestQuestions=packs.map(([speaker1,speaker2,lines,question,choices,answer,meaning])=>({type:"Conversation comprehension",audio:lines.map((line,i)=>[i%2===0?speaker1:speaker2,line]),question,choices:shuffleTravel(choices),answer,meaning}));
  travelTestIndex=0;travelTestScore=0;travelTestAnswers=[];travelAudioPlays=0;renderTravelTest();
@@ -299,7 +309,7 @@ function renderTravelTest(){
  const hint=document.createElement("p");hint.textContent="Listen to the complete conversation. You can replay it as many times as you need.";audioCard.append(play,hint);box.appendChild(audioCard);
  const choices=document.createElement("div");choices.className="listening-choices";
  q.choices.forEach((choice,index)=>{const b=document.createElement("button");b.className="listening-choice";b.textContent=String.fromCharCode(65+index)+". "+choice;b.onclick=()=>{
-  if(choices.dataset.answered)return;choices.dataset.answered="yes";const correct=choice===q.answer;if(correct)travelTestScore++;
+  if(choices.dataset.answered)return;choices.dataset.answered="yes";stopTravelSpeech();const correct=choice===q.answer;if(correct)travelTestScore++;
   travelTestAnswers.push({question:q.question,chosen:choice,answer:q.answer,correct,meaning:q.meaning});
   [...choices.querySelectorAll("button")].forEach(btn=>{btn.disabled=true;const value=btn.textContent.slice(3);if(value===q.answer)btn.classList.add("is-correct");else if(btn===b&&!correct)btn.classList.add("is-wrong");});
   const feedback=document.createElement("div");feedback.className="listening-feedback "+(correct?"good":"try-again");const result=document.createElement("strong");result.textContent=correct?"Correct! Well done.":"Not quite. Let's review the answer.";const meaning=document.createElement("p");meaning.textContent=q.meaning;feedback.append(result,meaning);box.appendChild(feedback);
