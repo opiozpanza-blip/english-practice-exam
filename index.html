@@ -625,7 +625,8 @@ async function startSpeakingRecording(){
    playback.appendChild(play);
    status.textContent="Recording saved. Press “Play my recording” to hear your voice.";
    document.getElementById("speakingStop").disabled=true;
-   assessSpeakingAnswer();
+   const resultBox=document.getElementById("speakingResult");if(resultBox)resultBox.textContent="Finishing your speech transcript before checking your English…";
+   setTimeout(()=>assessSpeakingAnswer(),1200);
   };
   speakingRecorder.start(250);speakingRecording=true;
   document.getElementById("speakingStop").disabled=false;
@@ -676,9 +677,10 @@ async function correctSpokenEnglish(heard,box,status){
   status.textContent=matches.length?"Here is a suggested correction. Review it and practise saying it aloud:":"No grammar or spelling problems were found by the checker. That does not guarantee the sentence is perfect.";
   const heardLine=document.createElement("p");heardLine.textContent="Your sentence: "+heard;
   const correctedLine=document.createElement("div");correctedLine.className="speaking-answer";correctedLine.textContent="Suggested corrected sentence: "+corrected;
-  const note=document.createElement("p");note.className="speaking-note";note.textContent="Grammar suggestions are automatic and may not understand your full meaning. You can edit your sentence by recording again.";
+  const note=document.createElement("p");note.className="speaking-note";note.textContent="Grammar suggestions are automatic and may not understand your full meaning. You can edit your sentence by recording again. Checker: LanguageTool.";
+  const toolLink=document.createElement("a");toolLink.href="https://languagetool.org";toolLink.target="_blank";toolLink.rel="noopener";toolLink.textContent="LanguageTool grammar checker";toolLink.style.display="inline-block";toolLink.style.marginTop="6px";
   const speakButton=document.createElement("button");speakButton.className="speak-primary";speakButton.textContent="▶ Hear the corrected sentence";speakButton.onclick=()=>speakSpeaking(corrected);
-  box.append(heardLine,correctedLine,speakButton,note);
+  box.append(heardLine,correctedLine,speakButton,note,toolLink);
  }catch(error){
   status.textContent=(error&&error.message)||"The grammar checker could not connect. Please try again in a moment.";
   const fallback=document.createElement("p");fallback.className="speaking-note";fallback.textContent="You can still listen to your recording and compare it with the example answer.";
