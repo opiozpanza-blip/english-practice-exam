@@ -218,7 +218,7 @@ function startTravelTest(){
  if(dialogue.length>=4&&speakers.length>=2){
   shuffleTravel(dialogue).slice(0,Math.min(5,dialogue.length)).forEach(([speaker,line])=>{
    questions.push({type:"Conversation comprehension",audio:dialogue,answer:speaker,choices:shuffleTravel([speaker,...speakers.filter(x=>x!==speaker)]).slice(0,4),question:"Who said this: “"+line+"”?",meaning:"Listen for the speaker's turn. The correct speaker is "+speaker+"."});
-   const alternatives=shuffleTravel(dialogue.filter(x=>x[1]!==line).map(x=>x[1])).slice(0,3);
+   const alternatives=shuffleTravel(dialogue.filter(x=>x[0]!==speaker).map(x=>x[1]).filter(x=>x!==line)).slice(0,3);
    if(alternatives.length===3)questions.push({type:"Conversation comprehension",audio:dialogue,answer:line,choices:shuffleTravel([line,...alternatives]),question:"What did "+speaker+" say?",meaning:"Listen to the conversation and identify the sentence spoken by "+speaker+"."});
   });
  }
