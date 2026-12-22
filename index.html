@@ -194,11 +194,12 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{outline:3px 
 #speakingPlayback audio{width:100%;margin-bottom:8px}
 /* Exam exit sign */
 .exam-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.exam-exit{display:inline-flex;align-items:center;gap:9px;padding:10px 17px!important;border:3px solid #fff!important;outline:2px solid #168447;border-radius:7px!important;background:linear-gradient(180deg,#27b765,#08783a)!important;color:#fff!important;font-weight:900!important;font-size:15px!important;letter-spacing:2px;box-shadow:0 4px 0 #075b2c,0 7px 15px rgba(8,120,58,.22)!important;text-shadow:0 1px 1px rgba(0,0,0,.2);cursor:pointer;transition:transform .15s,filter .15s}
+.exam-exit-row{display:flex;justify-content:flex-end;margin:8px 0 12px;clear:both}
+.exam-exit{display:inline-flex;align-items:center;gap:6px;padding:7px 12px!important;border:2px solid #fff!important;outline:1px solid #168447;border-radius:6px!important;background:linear-gradient(180deg,#27b765,#08783a)!important;color:#fff!important;font-weight:800!important;font-size:12px!important;letter-spacing:1px;line-height:1.2;box-shadow:0 2px 0 #075b2c,0 3px 8px rgba(8,120,58,.16)!important;text-shadow:0 1px 1px rgba(0,0,0,.2);cursor:pointer;transition:transform .15s,filter .15s}
 .exam-exit:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.exam-exit:active{transform:translateY(2px);box-shadow:0 2px 0 #075b2c!important}
-.exam-exit .exit-arrow{font-size:21px;line-height:1}
-@media(max-width:520px){.exam-top{align-items:flex-start}.exam-exit{padding:8px 12px!important;font-size:13px!important}}
+.exam-exit:active{transform:translateY(1px);box-shadow:0 1px 0 #075b2c!important}
+.exam-exit .exit-arrow{font-size:15px;line-height:1}
+@media(max-width:520px){.exam-exit-row{margin:6px 0 10px}.exam-exit{padding:6px 10px!important;font-size:11px!important}}
 </style></head><body>
 <main class="card">
  <section id="home">
@@ -221,7 +222,8 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{outline:3px 
   <p class="small-note">Your practice history is saved on this device and in this browser. It does not automatically transfer to another computer or browser.</p>
  </section>
  <section id="quiz" class="hidden">
-  <div class="top exam-top"><span class="tag">GRAMMAR & VOCABULARY</span><span class="level" id="levelLabel"></span><button type="button" class="exam-exit" onclick="exitExam()" aria-label="Exit exam and return to home"><span class="exit-arrow">↗</span> EXIT EXAM</button></div>
+  <div class="top exam-top"><span class="tag">GRAMMAR & VOCABULARY</span><span class="level" id="levelLabel"></span></div>
+  <div class="exam-exit-row"><button type="button" class="exam-exit" onclick="exitExam()" aria-label="Exit exam and return to home"><span class="exit-arrow">↗</span> EXIT EXAM</button></div>
   <div class="meta"><span id="counter">Question 1 of 10</span><span id="percent">10% complete</span></div>
   <div class="progress-line"><div class="progress" id="progress"></div></div>
   <h1 id="question"></h1><div id="options"></div><div class="status" id="status" aria-live="polite">Select an answer to continue.</div>
