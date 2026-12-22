@@ -638,7 +638,7 @@ function renderSpeakingPrompt(){
  const transcript=document.createElement("div");transcript.id="speakingTranscript";transcript.className="speaking-transcript";transcript.textContent="Your spoken words will appear here when speech recognition is supported.";
  const playbackTitle=document.createElement("h3");playbackTitle.textContent="Listen to my recording";
  const playback=document.createElement("div");playback.id="speakingPlayback";playback.className="speaking-answer";playback.textContent="Your recording player will appear here after you stop.";
- const result=document.createElement("div");result.id="speakingResult";
+ const result=document.createElement("div");result.id="speakingResult";result.className="speaking-result";
  const next=document.createElement("button");next.className="travel-btn";next.textContent="Next speaking question →";next.onclick=()=>{speakingIndex=(speakingIndex+1)%speakingPrompts[speakingLevel].length;renderSpeakingPrompt();};
  panel.append(heading,prompt,hint,controls,status,transcriptTitle,transcript,playbackTitle,playback,result,next);
 }
@@ -694,7 +694,7 @@ function finishSpeakingAssessment(){if(speakingAssessmentDone)return;speakingAss
 function assessSpeakingAnswer(){
  const answer=speakingPrompts[speakingLevel][speakingIndex][1],box=document.getElementById("speakingResult");if(!box)return;
  const heard=(speakingFinalText||speakingTranscript||"").trim();
- if(!heard){box.innerHTML='<p class="speaking-note">We could not create a transcript. You can still listen to your recording and compare it with the example answer.</p><div class="speaking-answer"></div>';box.querySelector(".speaking-answer").textContent="Example answer: "+answer;return;}
+ if(!heard){box.innerHTML='<h3 class="speaking-feedback-title">Your speaking feedback</h3><p class="speaking-note">Your recording was saved, but the browser did not return a speech transcript. Please check microphone and speech-recognition permission, then record again. You can still listen to your recording below.</p><h3 class="speaking-section-label">Example answer</h3><div class="speaking-answer speaking-model-answer"></div>';box.querySelector(".speaking-answer").textContent=answer;return;}
  const clean=s=>s.toLowerCase().replace(/[^a-z\s']/g," ").split(/\s+/).filter(Boolean);
  const expected=clean(answer),actual=clean(heard),heardSet=new Set(actual),matched=expected.filter(w=>heardSet.has(w)),missing=[...new Set(expected.filter(w=>!heardSet.has(w)))],pct=Math.round(matched.length/Math.max(1,expected.length)*100);
  const title=document.createElement("h3");title.textContent="Your speaking feedback";title.className="speaking-feedback-title";
