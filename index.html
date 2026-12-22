@@ -139,7 +139,7 @@ function pickQuestions(level){
  const updated=used.concat(picked.map(q=>q.id));saveUsed(level,updated);
  return picked;
 }
-function showHome(){document.getElementById("quiz").classList.add("hidden");document.getElementById("finish").classList.add("hidden");document.getElementById("home").classList.remove("hidden")}
+function showHome(){document.getElementById("quiz").classList.add("hidden");document.getElementById("finish").classList.add("hidden");document.getElementById("travel").classList.add("hidden");document.getElementById("home").classList.remove("hidden")}
 function startExam(level){
  currentLevel=level;exam=pickQuestions(level);index=0;score=0;answers=[];
  document.getElementById("home").classList.add("hidden");document.getElementById("finish").classList.add("hidden");document.getElementById("quiz").classList.remove("hidden");
@@ -342,5 +342,8 @@ function init(){
  const container=document.getElementById("levels");
  Object.keys(banks).forEach(level=>{const b=document.createElement("button");b.className="level-btn";const count=banks[level].length;const used=getUsed(level).length;b.innerHTML=`${level}<small>${LEVEL_INFO[level]} · ${Math.max(0,count-used)} fresh questions left</small>`;b.onclick=()=>startExam(level);container.appendChild(b)});
 }
+// Expose navigation handlers for the home-page buttons.
+window.openTravel = openTravel;
+window.showHome = showHome;
 init();
 </script></body></html>
