@@ -232,7 +232,7 @@ C2:{d:[["Mariam","The review stops short of alleging misconduct, but its account
 let travelTestQuestions=[],travelTestIndex=0,travelTestScore=0,travelTestAnswers=[],travelAudioPlays=0;
 function shuffleTravel(items){return [...items].sort(()=>Math.random()-0.5);}
 function startTravelTest(){
- const options=[listeningConversationData[travelLevel],listeningExtraConversations[travelLevel]];
+ const options=[listeningExtraConversations[travelLevel]];
  const pack=options[Math.floor(Math.random()*options.length)],dialogue=pack.d;
  travelTestQuestions=shuffleTravel(pack.q).map(([question,choices,answer,meaning])=>({type:"Conversation comprehension",audio:dialogue,question,choices:shuffleTravel(choices),answer,meaning}));
  travelTestIndex=0;travelTestScore=0;travelTestAnswers=[];travelAudioPlays=0;renderTravelTest();
