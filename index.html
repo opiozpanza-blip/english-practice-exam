@@ -174,7 +174,7 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{outline:3px 
 .speaking-answer{padding:13px;border-radius:10px;background:#f0f5ff;line-height:1.7}
 .speaking-result{margin-top:13px;padding:14px;border-radius:11px;background:#eef8f2;border:1px solid #c8e8d3;line-height:1.7}
 .speaking-result .missed{color:#bd4141;text-decoration:underline;font-weight:700}
-.speaking-result .matched{color:#16834f;font-weight:700}
+.speaking-result .matched{color:#16834f;font-weight:700}.speaking-word-feedback .matched{color:#16834f;font-weight:800}.speaking-word-feedback .missed{color:#c62828;font-weight:800;text-decoration:underline;text-decoration-color:#c62828}
 .speaking-note{font-size:13px;color:#667085;line-height:1.55}
 .speaking-transcript{min-height:48px;padding:12px;border:1px dashed #cbd5e1;border-radius:10px;background:white;line-height:1.6}
 </style></head><body>
@@ -655,12 +655,15 @@ function assessSpeakingAnswer(){
  const expected=clean(answer),actual=clean(heard),heardSet=new Set(actual),matched=expected.filter(w=>heardSet.has(w)),missing=[...new Set(expected.filter(w=>!heardSet.has(w)))],pct=Math.round(matched.length/Math.max(1,expected.length)*100);
  const title=document.createElement("h3");title.textContent="Practice feedback";
  const score=document.createElement("p");score.innerHTML="<strong>"+pct+"% word match</strong> <span class='speaking-note'>(approximate comparison with the example, not a pronunciation grade)</span>";
- const heardP=document.createElement("p");heardP.textContent="What you said: "+heard;
- const advice=document.createElement("p");advice.textContent=missing.length?"Compare your answer with the example and practise any missing key words: "+missing.slice(0,10).join(", "):"Good effort! The recogniser heard the key words in the example.";
+ const heardP=document.createElement("p");heardP.textContent="Your words (green = found in the example, red = different or possibly incorrect):";
+ const wordFeedback=document.createElement("div");wordFeedback.className="speaking-answer speaking-word-feedback";
+ const expectedWords=new Set(clean(answer));
+ actual.forEach((word,index)=>{const span=document.createElement("span");span.className=expectedWords.has(word)?"matched":"missed";span.textContent=word+(index<actual.length-1?" ":"");wordFeedback.appendChild(span);});
+ const advice=document.createElement("p");advice.textContent=missing.length?"Words from the example you did not say: "+missing.slice(0,12).join(", "):"Good work! All the key words in the example were heard.";
  const model=document.createElement("div");model.className="speaking-answer";model.textContent="Example answer: "+answer;
  const correctionTitle=document.createElement("h3");correctionTitle.textContent="English grammar and spelling correction";
  const correctionStatus=document.createElement("p");correctionStatus.className="speaking-note";correctionStatus.textContent="Checking your sentence…";
- box.append(title,score,heardP,advice,model,correctionTitle,correctionStatus);
+ box.append(title,score,heardP,wordFeedback,advice,model,correctionTitle,correctionStatus);
  correctSpokenEnglish(heard,box,correctionStatus);
 }
 async function correctSpokenEnglish(heard,box,status){
