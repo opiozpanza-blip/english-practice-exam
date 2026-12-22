@@ -80,6 +80,10 @@ h1{font-size:25px;margin:18px 0}.intro{line-height:1.6;color:#667085}.level-grid
 .travel-panel .travel-back{display:inline-block;width:auto;margin-top:9px}
 .travel-panel .travel-btn{margin-top:10px}
 .travel-word-controls button:focus-visible,.travel-back:focus-visible,.travel-btn:focus-visible{outline:3px solid #f0ad4e;outline-offset:2px}
+
+/* Professional listening-test interface */
+.listening-progress{height:8px;background:#e8edf5;border-radius:99px;overflow:hidden;margin:10px 0 16px}.listening-progress div{height:100%;background:linear-gradient(90deg,#3478d4,#18a999);border-radius:99px;transition:width .25s}.listening-meta{font-size:11px;letter-spacing:1.2px;font-weight:800;color:#55708f;margin:8px 0}.listening-audio-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:linear-gradient(135deg,#edf5ff,#f0f9f8);border:1px solid #d4e5f5;border-radius:14px;padding:16px;margin:12px 0}.listening-play{border:0;border-radius:12px;background:#1f5fae;color:white;padding:13px 20px;font-weight:800;cursor:pointer}.listening-audio-card p{margin:0;color:#52657b;font-size:13px}.listening-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.listening-choice{padding:13px;border:1px solid #d7e0eb;background:white;border-radius:11px;text-align:left;cursor:pointer;color:#243247;font-weight:600;line-height:1.45}.listening-choice:disabled{cursor:default;opacity:1}.listening-choice.is-correct{background:#e9f8ef;border-color:#31a66b;color:#17633d}.listening-choice.is-wrong{background:#fff0ef;border-color:#dc7770;color:#963d37}.listening-feedback{padding:13px 15px;border-radius:12px;margin:12px 0;line-height:1.6}.listening-feedback.good{background:#eaf8ef;border:1px solid #bde7cb}.listening-feedback.try-again{background:#fff7e9;border:1px solid #f0d9a7}.listening-feedback p{margin:6px 0}.listening-score{font-size:22px;font-weight:800;color:#205e9f}.listening-review{display:grid;gap:8px;margin:14px 0}.listening-review-item{padding:11px;border:1px solid #e0e6ee;border-radius:10px;background:#fff}.listening-review-item p{margin:5px 0;font-size:13px;color:#526174}
+@media(max-width:520px){.listening-choices{grid-template-columns:1fr}}
 </style></head><body>
 <main class="card">
  <section id="home">
@@ -205,36 +209,52 @@ function speakTravel(text){
  window.speechSynthesis.cancel();
  const voice=new SpeechSynthesisUtterance(text);voice.lang="en-US";voice.rate=0.85;window.speechSynthesis.speak(voice);
 }
-let travelTestQuestions=[],travelTestIndex=0,travelTestScore=0;
+let travelTestQuestions=[],travelTestIndex=0,travelTestScore=0,travelTestAnswers=[],travelAudioPlays=0;
+function shuffleTravel(items){return [...items].sort(()=>Math.random()-0.5);}
 function startTravelTest(){
- const words=travelData[travelLevel][travelTopic].v.concat(extraTravelWords[travelLevel].slice(travelTopic*2,travelTopic*2+4)).filter((item,index,array)=>array.findIndex(x=>x[0]===item[0])===index);
- travelTestQuestions=words.map(([word,meaning])=>({word,meaning,choices:words.filter(x=>x[0]!==word).sort(()=>Math.random()-0.5).slice(0,3).concat([[word,meaning]]).sort(()=>Math.random()-0.5)})).sort(()=>Math.random()-0.5).slice(0,10);
- travelTestIndex=0;travelTestScore=0;renderTravelTest();
+ const lesson=travelData[travelLevel][travelTopic];
+ const vocab=lesson.v.concat(extraTravelWords[travelLevel].slice(travelTopic*2,travelTopic*2+4)).filter((item,index,array)=>array.findIndex(x=>x[0]===item[0])===index);
+ const pool=vocab.map(([text,meaning])=>({audio:text,answer:text,meaning,type:"Word"}));
+ lesson.p.forEach(([text,meaning])=>pool.push({audio:text,answer:text,meaning,type:"Phrase"}));
+ lesson.d.forEach(([speaker,line])=>{if(line.length>8)pool.push({audio:line,answer:line,meaning:"Listen for the full sentence and recognise what the speaker says.",type:"Conversation"});});
+ const chosen=shuffleTravel(pool).slice(0,10);
+ travelTestQuestions=chosen.map(q=>{const alternatives=shuffleTravel(pool.filter(x=>x.answer!==q.answer)).slice(0,3).map(x=>x.answer);return {...q,choices:shuffleTravel([q.answer,...alternatives])};});
+ travelTestIndex=0;travelTestScore=0;travelTestAnswers=[];travelAudioPlays=0;renderTravelTest();
 }
 function renderTravelTest(){
- const box=document.getElementById("travelTest");box.innerHTML="";
- if(travelTestIndex>=travelTestQuestions.length){
-  const h=document.createElement("h3");h.textContent="Test complete";
-  const p=document.createElement("p");p.textContent="Your score: "+travelTestScore+" / "+travelTestQuestions.length;
-  const again=document.createElement("button");again.className="travel-btn";again.textContent="Try again";again.onclick=startTravelTest;
-  box.append(h,p,again);return;
+ const box=document.getElementById("travelTest");if(!box)return;box.innerHTML="";
+ const total=travelTestQuestions.length;
+ if(travelTestIndex>=total){
+  const percent=Math.round(travelTestScore/total*100);
+  const h=document.createElement("h3");h.textContent="Listening test results";
+  const score=document.createElement("p");score.className="listening-score";score.textContent=travelTestScore+" / "+total+" correct · "+percent+"%";
+  const note=document.createElement("p");note.textContent=percent>=80?"Excellent listening. You understood most of the audio.":percent>=60?"Good effort. Review the answers below and try again.":"Keep practising. Listen again and focus on the key words.";
+  const review=document.createElement("div");review.className="listening-review";
+  travelTestAnswers.forEach((a,i)=>{const row=document.createElement("div");row.className="listening-review-item";const title=document.createElement("strong");title.textContent=(i+1)+". "+(a.correct?"Correct":"Review")+" · "+a.type;const heard=document.createElement("p");heard.textContent="Audio: "+a.audio;const chosen=document.createElement("p");chosen.textContent="Your answer: "+a.chosen;const right=document.createElement("p");right.textContent="Correct answer: "+a.answer;row.append(title,heard,chosen,right);review.appendChild(row);});
+  const again=document.createElement("button");again.className="travel-btn";again.textContent="Retake listening test";again.onclick=startTravelTest;
+  box.append(h,score,note,review,again);return;
  }
- const q=travelTestQuestions[travelTestIndex];
- const h=document.createElement("h3");h.textContent="Listening question "+(travelTestIndex+1)+" of "+travelTestQuestions.length;box.appendChild(h);
- const p=document.createElement("p");p.textContent="Listen carefully. Which English word did you hear?";box.appendChild(p);
- const play=document.createElement("button");play.className="travel-btn";play.textContent="🔊 Play word";play.onclick=()=>speakTravel(q.word);box.appendChild(play);
- const choices=document.createElement("div");choices.className="travel-list";box.appendChild(choices);
- q.choices.forEach(([word])=>{
-  const b=document.createElement("button");b.className="travel-level";b.textContent=word;
-  b.onclick=()=>{
-   [...choices.querySelectorAll("button")].forEach(x=>x.disabled=true);
-   const correct=word===q.word;if(correct)travelTestScore++;
-   const feedback=document.createElement("p");feedback.textContent=(correct?"Correct! ":"Not quite. The correct answer is ")+q.word+" — "+q.meaning;choices.appendChild(feedback);
-   const next=document.createElement("button");next.className="travel-btn";next.textContent=travelTestIndex===travelTestQuestions.length-1?"See result":"Next question";
-   next.onclick=()=>{travelTestIndex++;renderTravelTest();};choices.appendChild(next);
-  };
-  choices.appendChild(b);
- });
+ const q=travelTestQuestions[travelTestIndex],progress=document.createElement("div");progress.className="listening-progress";
+ const fill=document.createElement("div");fill.style.width=((travelTestIndex/total)*100)+"%";progress.appendChild(fill);box.appendChild(progress);
+ const meta=document.createElement("div");meta.className="listening-meta";meta.textContent="QUESTION "+(travelTestIndex+1)+" OF "+total+" · "+q.type.toUpperCase();box.appendChild(meta);
+ const prompt=document.createElement("h3");prompt.textContent=q.type==="Conversation"?"Listen to the speaker. What did you hear?":q.type==="Phrase"?"Listen carefully. Which phrase do you hear?":"Listen carefully. Which word do you hear?";box.appendChild(prompt);
+ const audioCard=document.createElement("div");audioCard.className="listening-audio-card";
+ const play=document.createElement("button");play.className="listening-play";play.textContent="▶  Play audio";play.onclick=()=>{speakTravel(q.audio);travelAudioPlays++;play.textContent="▶  Play audio again";};
+ const hint=document.createElement("p");hint.textContent="Replay the recording before choosing your answer.";audioCard.append(play,hint);box.appendChild(audioCard);
+ const choices=document.createElement("div");choices.className="listening-choices";
+ q.choices.forEach(choice=>{const b=document.createElement("button");b.className="listening-choice";b.textContent=choice;b.onclick=()=>{
+  if(choices.dataset.answered)return;choices.dataset.answered="yes";
+  const correct=choice===q.answer;if(correct)travelTestScore++;
+  travelTestAnswers.push({type:q.type,audio:q.audio,chosen:choice,answer:q.answer,correct});
+  [...choices.querySelectorAll("button")].forEach(btn=>{btn.disabled=true;if(btn.textContent===q.answer)btn.classList.add("is-correct");else if(btn===b&&!correct)btn.classList.add("is-wrong");});
+  const feedback=document.createElement("div");feedback.className="listening-feedback "+(correct?"good":"try-again");
+  const result=document.createElement("strong");result.textContent=correct?"Correct answer":"Let's review";
+  const transcript=document.createElement("p");transcript.textContent="You heard: "+q.audio;
+  const meaning=document.createElement("p");meaning.textContent=q.meaning;
+  feedback.append(result,transcript,meaning);box.appendChild(feedback);
+  const next=document.createElement("button");next.className="travel-btn";next.textContent=travelTestIndex===total-1?"Finish test":"Continue";next.onclick=()=>{travelTestIndex++;renderTravelTest();};box.appendChild(next);
+ };choices.appendChild(b);});
+ box.appendChild(choices);
 }
 
 let travelLevel = "A1";
