@@ -983,6 +983,19 @@ function renderLearningDaily(panel){
  const input=document.getElementById("dailyInput");
  if(input)input.addEventListener("keydown",event=>{if(event.key==="Enter")checkDailyAnswer(window.dailyExpectedAnswer)});
 }
+function shuffleLearning(a){return a.slice().sort(()=>Math.random()-.5)}
+function dailyPickWord(i){const b=document.querySelectorAll("#dailyTask .learning-word")[i];if(!b||b.classList.contains("used"))return;b.classList.add("used");learningSelected.push(window.dailyWords[i]);const out=document.getElementById("dailySentence");if(out)out.textContent=learningSelected.join(" ")}
+function normalizeLearningAnswer(value){return String(value||"").toLowerCase().trim().replace(/[’']/g,"'").replace(/\s+([.,!?;:])/g,"$1").replace(/\s+/g," ")}
+function checkDailySentence(){const ok=normalizeLearningAnswer(learningSelected.join(" "))===normalizeLearningAnswer(window.dailyTarget);dailyFeedback(ok,window.dailyTarget)}
+function checkDailyAnswer(answer){const el=document.getElementById("dailyInput");if(!el||!el.value.trim()){dailyFeedback(false,answer,"Please type an answer first.");return}dailyFeedback(normalizeLearningAnswer(el.value)===normalizeLearningAnswer(answer),answer)}
+function resetDailySentence(){learningSelected=[];document.querySelectorAll("#dailyTask .learning-word").forEach(b=>b.classList.remove("used"));const out=document.getElementById("dailySentence");if(out)out.textContent="Tap words to build your sentence."}
+function dailyFeedback(ok,answer,message){
+ const p=learningProgress();p.attempts++;if(ok){p.correct++;p.completed++;p.lastDay=learningToday();if(!p.days.includes(p.lastDay))p.days.push(p.lastDay)}saveLearningProgress(p);
+ const area=document.getElementById("dailyFeedbackArea")||document.getElementById("dailyTask");const old=area.querySelector(".learning-feedback");if(old)old.remove();
+ const feedback=document.createElement("div");feedback.className="learning-feedback "+(ok?"":"wrong");feedback.textContent=ok?"✓ Correct! You completed today’s challenge.":(message||"✗ Not quite. Try again.");
+ if(!ok&&message!=="Please type an answer first."){const hint=document.createElement("p");hint.textContent="Try once more. Your answer has not been submitted as complete.";feedback.appendChild(hint)}
+ area.appendChild(feedback);if(ok)document.getElementById("dailyTask").querySelectorAll("button,input").forEach(el=>el.disabled=true);
+}
 function renderSentenceBuilder(panel){
  const tasks=learningSets[learningLevel].sentences,task=tasks[learningTaskIndex%tasks.length];learningSelected=[];
  const words=shuffleLearning(task.slice());
