@@ -296,7 +296,7 @@ let travelTestQuestions=[],travelTestIndex=0,travelTestScore=0,travelTestAnswers
 function shuffleTravel(items){return [...items].sort(()=>Math.random()-0.5);}
 function startTravelTest(){
  stopTravelSpeech();
- const packs=shuffleTravel(listeningConversationSets[travelLevel]).slice(0,5);
+ const packs=shuffleTravel(listeningConversationSets[travelLevel]).slice(0,travelLevel==="A1"?20:5);
  travelTestQuestions=packs.map(([speaker1,speaker2,lines,question,choices,answer,meaning])=>({type:"Conversation comprehension",audio:lines.map((line,i)=>[i%2===0?speaker1:speaker2,line]),question,choices:shuffleTravel(choices),answer,meaning}));
  travelTestIndex=0;travelTestScore=0;travelTestAnswers=[];travelAudioPlays=0;renderTravelTest();
 }
