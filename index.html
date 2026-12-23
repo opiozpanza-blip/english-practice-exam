@@ -290,6 +290,72 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{outline:3px 
 .learning-level button.active{background:#eaf1ff;border-color:#4777cf;color:#2455a4}
 @media(max-width:520px){.learning-panel{padding:14px}.learning-tabs{grid-template-columns:1fr 1fr}.learning-stats{grid-template-columns:1fr 1fr}}
 
+
+/* Visual-only polish across all learning categories: no content or behaviour changes */
+:root{
+ --surface:#ffffff;
+ --surface-soft:#f7f9ff;
+ --edge:#dce5f2;
+ --shadow-soft:0 8px 22px rgba(37,57,100,.07);
+ --shadow-hover:0 12px 28px rgba(37,57,100,.12);
+}
+body{font-family:Inter,"Segoe UI",Arial,Helvetica,sans-serif;letter-spacing:.005em}
+.card{border-radius:22px;box-shadow:0 20px 58px rgba(42,61,112,.11)}
+h1,h2,h3{letter-spacing:-.025em}
+button{font-family:inherit}
+.travel-home,.speaking-home,.learning-home{
+ border-radius:19px;box-shadow:var(--shadow-soft);padding:22px;
+}
+.travel-panel,.speaking-panel,.learning-panel{
+ border-radius:18px;box-shadow:var(--shadow-soft);
+}
+.travel-level,.travel-topic,.level-btn,.learning-tab{
+ border-radius:13px;min-height:48px;
+}
+.travel-level:focus-visible,.travel-topic:focus-visible,.learning-tab:focus-visible{
+ outline:3px solid #e4a63c;outline-offset:3px;
+}
+.travel-term,.learning-stat,.review-item,.listening-review-item{
+ border-radius:13px;
+}
+.travel-term{padding:13px;line-height:1.55}
+.travel-term strong{font-size:15px}
+.travel-term span{line-height:1.5}
+#quiz .option,.listening-choice{
+ border-radius:14px;min-height:58px;
+}
+#quiz .option .letter{border-radius:11px}
+#quiz .feedback{border-radius:19px}
+.listening-audio-card{border-radius:18px;padding:19px;box-shadow:var(--shadow-soft)}
+.listening-play,.speaking-controls button,.speak-action,.learning-action,.travel-btn{
+ border-radius:12px;min-height:43px;font-weight:800;
+}
+.listening-feedback,.speaking-result,.speaking-answer,.speaking-transcript{
+ border-radius:14px;
+}
+.speaking-panel{padding:20px}
+.speaking-answer{padding:16px;line-height:1.8}
+#speakingPlayback{border-radius:15px}
+.learning-tabs{gap:10px}
+.learning-tab{padding:13px 11px;box-shadow:0 2px 8px rgba(55,67,120,.04)}
+.learning-tab.active{box-shadow:0 6px 15px rgba(81,64,165,.2)}
+.learning-stat{padding:17px}
+.learning-stat strong{font-size:27px;letter-spacing:-.04em}
+.learning-question{padding:15px 17px;border-radius:13px;background:linear-gradient(110deg,#f0f5ff,#f7f1ff);border:1px solid #e0e7f5}
+.learning-answer{border-radius:13px;background:#fbfcff;padding:15px}
+.learning-word,.learning-match{border-radius:12px;transition:transform .15s,box-shadow .15s}
+.learning-word:hover,.learning-match:hover:not(.done){transform:translateY(-2px);box-shadow:0 6px 14px rgba(48,65,112,.09)}
+.learning-feedback{border-radius:13px;padding:14px}
+.learning-level button{border-radius:10px;padding:9px 13px}
+.learning-photo-banner{border-radius:17px!important;box-shadow:0 8px 20px rgba(28,45,80,.12)}
+.exam-exit{border-radius:9px!important}
+.next,.secondary{border-radius:12px}
+@media(max-width:520px){
+ .travel-home,.speaking-home,.learning-home{padding:16px}
+ .speaking-panel,.learning-panel{padding:14px}
+ .listening-audio-card{padding:14px}
+ .learning-question{font-size:17px;padding:13px}
+}
 </style></head><body>
 <main class="card">
  <section id="home">
