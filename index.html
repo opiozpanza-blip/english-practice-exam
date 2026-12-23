@@ -356,6 +356,105 @@ button{font-family:inherit}
  .listening-audio-card{padding:14px}
  .learning-question{font-size:17px;padding:13px}
 }
+
+/* Stronger visible visual refresh only — preserves all content, images and behaviour */
+body{
+ background:
+ radial-gradient(ellipse at 12% 0%,rgba(90,150,255,.20),transparent 34%),
+ radial-gradient(ellipse at 92% 8%,rgba(177,113,230,.18),transparent 32%),
+ linear-gradient(145deg,#edf3ff 0%,#f7f3ff 52%,#edf9f7 100%)!important;
+}
+main.card,.card{
+ border:1px solid #d7e1f2!important;
+ border-radius:26px!important;
+ box-shadow:0 22px 65px rgba(42,59,112,.15)!important;
+}
+h1{font-size:clamp(26px,3vw,34px)!important;color:#263e70!important}
+h2{letter-spacing:-.025em}
+.travel-home,.speaking-home,.learning-home{
+ border:1px solid #d7d8f3!important;
+ border-radius:22px!important;
+ background:linear-gradient(125deg,#e8f2ff 0%,#f1edff 55%,#e8f8f3 100%)!important;
+ box-shadow:0 12px 28px rgba(68,77,145,.10)!important;
+ padding:24px!important;
+}
+.travel-panel,.speaking-panel,.learning-panel{
+ border:1px solid #dce4f2!important;
+ border-radius:21px!important;
+ background:linear-gradient(155deg,#fff 0%,#f8faff 100%)!important;
+ box-shadow:0 10px 28px rgba(47,66,116,.09)!important;
+ padding:22px!important;
+}
+.level-btn,.travel-level,.travel-topic,.learning-tab{
+ border-radius:16px!important;
+ border:1px solid #d3def0!important;
+ box-shadow:0 5px 13px rgba(47,66,116,.07)!important;
+ transition:transform .18s ease,box-shadow .18s ease!important;
+}
+.level-btn:hover,.travel-level:hover,.travel-topic:hover,.learning-tab:hover{
+ transform:translateY(-3px)!important;
+ box-shadow:0 11px 22px rgba(47,66,116,.13)!important;
+}
+.level-btn{padding:20px 15px!important}
+.travel-term,.learning-stat,.review-item,.listening-review-item{
+ border-radius:16px!important;
+ border:1px solid #dce5f2!important;
+ box-shadow:0 5px 14px rgba(48,65,112,.055)!important;
+ padding:15px!important;
+}
+#quiz h1#question,.learning-question{
+ border-radius:18px!important;
+ background:linear-gradient(115deg,#eaf1ff,#f5efff)!important;
+ border:1px solid #d9e1f4!important;
+ padding:22px!important;
+ box-shadow:inset 4px 0 0 #7186df!important;
+}
+#quiz .option,.listening-choice{
+ border-radius:16px!important;
+ border:1px solid #d8e2f1!important;
+ box-shadow:0 4px 12px rgba(43,62,111,.055)!important;
+ padding:16px!important;
+}
+#quiz .option:hover:not(:disabled),.listening-choice:hover:not(:disabled){
+ transform:translateY(-2px)!important;
+ box-shadow:0 9px 18px rgba(43,62,111,.10)!important;
+}
+#quiz .feedback,.speaking-result,.listening-feedback,.learning-feedback{
+ border-radius:18px!important;
+ box-shadow:0 8px 20px rgba(43,62,111,.07)!important;
+}
+.listening-audio-card{
+ border-radius:22px!important;
+ padding:22px!important;
+ background:linear-gradient(120deg,#e8f2ff,#f3edff 55%,#e7f8f1)!important;
+ border:1px solid #d5def3!important;
+ box-shadow:0 10px 25px rgba(67,73,143,.10)!important;
+}
+.listening-play,.speaking-controls button,.speak-action,.learning-action,.travel-btn,.next,.secondary{
+ border-radius:14px!important;
+ min-height:46px!important;
+ box-shadow:0 5px 13px rgba(55,72,137,.13)!important;
+}
+.learning-tab.active,.travel-topic.active{
+ box-shadow:0 8px 18px rgba(76,68,160,.22)!important;
+}
+.learning-stat{
+ background:linear-gradient(140deg,#edf3ff,#f5f0ff)!important;
+}
+.learning-stat strong{font-size:30px!important}
+.learning-word,.learning-match{
+ border-radius:15px!important;
+ padding:13px!important;
+ box-shadow:0 4px 10px rgba(45,63,108,.055)!important;
+}
+.learning-photo-banner{border-radius:20px!important;overflow:hidden}
+.exam-exit{border-radius:11px!important}
+@media(max-width:520px){
+ main.card,.card{border-radius:19px!important;padding:18px!important}
+ .travel-home,.speaking-home,.learning-home,.travel-panel,.speaking-panel,.learning-panel{padding:16px!important}
+ #quiz h1#question,.learning-question{padding:16px!important}
+}
+
 </style></head><body>
 <main class="card">
  <section id="home">
