@@ -5074,20 +5074,20 @@ const readingStories={
   {title:"The Limits of Measurement",text:"Metrics can clarify complex situations, but they may also distort priorities when treated as goals in themselves. An organisation that focuses exclusively on measurable outcomes risks neglecting qualities such as trust, creativity and public confidence. Sound judgement therefore combines evidence with context.",ar:"يمكن للمقاييس توضيح المواقف المعقدة، لكنها قد تشوه الأولويات عندما تُعامل كأهداف بحد ذاتها. فالمؤسسة التي تركز حصريًا على النتائج القابلة للقياس قد تهمل صفات مثل الثقة والإبداع وثقة الجمهور. لذلك يجمع الحكم السليم بين الأدلة والسياق.",q:[["What risk arises from focusing only on measurable outcomes?",["Neglecting less measurable qualities","Improving public confidence","Reducing the need for judgement"],0],["What should sound judgement combine?",["Speed and popularity","Evidence and context","Rules and guesses"],1]]}
  ]
 };
-let readingStoryIndex=0,readingSubmitted=false;
+let readingStoryIndex=0,readingSubmitted=false,readingLastScore=0;
 function renderReadingCorner(panel){
  const stories=readingStories[learningLevel]||[],story=stories[readingStoryIndex%stories.length];
  panel.innerHTML=learningPhotoBanner("dashboard")+'<h2>✦ Reading Corner</h2><p class="learning-muted">Read a short story, explore its Arabic meaning, then answer the questions.</p>'+learningLevelButtons()+
  '<div class="learning-actions">'+stories.map((s,i)=>'<button class="learning-action '+(i===readingStoryIndex?'':'alt')+'" onclick="readingStoryIndex='+i+';readingSubmitted=false;renderLearningTool()">Story '+(i+1)+'</button>').join("")+'</div>'+
  '<h3>'+story.title+'</h3><p style="line-height:1.8">'+story.text+'</p><details style="margin:12px 0;padding:12px;border:1px solid #d8d6ed;border-radius:10px"><summary style="cursor:pointer;font-weight:700">✦ Arabic translation</summary><p dir="rtl" lang="ar" style="line-height:2">'+story.ar+'</p></details>'+
- '<h3>✦ Comprehension questions</h3>'+story.q.map((q,i)=>'<div style="padding:12px;margin:10px 0;border:1px solid #e0e6ef;border-radius:10px"><p><strong>'+(i+1)+'. '+q[0]+'</strong></p>'+q[1].map((option,j)=>'<label style="display:block;padding:7px"><input type="radio" name="readingQ'+i+'" value="'+j+'" '+(readingSubmitted?'disabled':'')+'> '+option+'</label>').join("")+'<p id="readingFeedback'+i+'" class="learning-muted"></p></div>').join("")+
+ '<h3>✦ Comprehension questions</h3>'+story.q.map((q,i)=>'<div style="padding:12px;margin:10px 0;border:1px solid #e0e6ef;border-radius:10px"><p><strong>'+(i+1)+'. '+q[0]+'</strong></p>'+q[1].map((option,j)=>'<label style="display:block;padding:7px"><input type="radio" name="readingQ'+i+'" value="'+j+'" '+(readingSubmitted?'disabled':'')+'> '+option+'</label>').join("")+'<p id="readingFeedback'+i+'" class="learning-muted">'+(readingSubmitted?'Correct answer: '+q[1][q[2]]:'')+'</p></div>').join("")+
  '<div class="learning-actions"><button class="learning-action" onclick="checkReadingAnswers()" '+(readingSubmitted?'disabled':'')+'>Check answers</button><button class="learning-action alt" onclick="readingStoryIndex=(readingStoryIndex+1)%'+stories.length+';readingSubmitted=false;renderLearningTool()">Next story</button></div><p id="readingScore" aria-live="polite"></p>';
 }
 function checkReadingAnswers(){
  if(readingSubmitted)return;
  const story=(readingStories[learningLevel]||[])[readingStoryIndex],p=learningProgress();let score=0;
  story.q.forEach((q,i)=>{const chosen=document.querySelector('input[name="readingQ'+i+'"]:checked'),answer=chosen?Number(chosen.value):-1,ok=answer===q[2];if(ok)score++;p.attempts++;if(ok){p.correct++;p.completed++}const f=document.getElementById("readingFeedback"+i);if(f)f.textContent=ok?"✓ Correct!":"Not quite. Correct answer: "+q[1][q[2]];});
- saveLearningProgress(p);readingSubmitted=true;renderLearningTool();
+ saveLearningProgress(p);readingLastScore=score;readingSubmitted=true;renderLearningTool();
  const scoreEl=document.getElementById("readingScore");if(scoreEl)scoreEl.textContent="You got "+score+" out of "+story.q.length+" correct. Your progress has been saved.";
 }
 function renderAchievements(panel){
