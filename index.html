@@ -5010,7 +5010,7 @@ let learningLevel="A1",learningMode="dashboard",learningTaskIndex=0,learningSent
 function learningProgress(){
  try{
   const raw=JSON.parse(localStorage.getItem("englishLearningProgress")||"{}");
-  return {completed:Number(raw.completed)||0,correct:Number(raw.correct)||0,attempts:Number(raw.attempts)||0,days:Array.isArray(raw.days)?raw.days:[],lastDay:raw.lastDay||""};
+  return {completed:Number(raw.completed)||0,correct:Number(raw.correct)||0,attempts:Number(raw.attempts)||0,days:Array.isArray(raw.days)?raw.days:[],lastDay:raw.lastDay||"",dailyCompletions:raw.dailyCompletions&&typeof raw.dailyCompletions==="object"?raw.dailyCompletions:{}};
  }catch(e){return {completed:0,correct:0,attempts:0,days:[],lastDay:""}}
 }
 function learningToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
