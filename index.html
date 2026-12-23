@@ -677,6 +677,8 @@ button:focus-visible,.option:focus-visible,.level-btn:focus-visible{
    <button class="learning-tab" onclick="openLearningTool('sentence',this)">✦ Sentence Builder</button>
    <button class="learning-tab" onclick="openLearningTool('games',this)">✦ Word Games</button>
    <button class="learning-tab" onclick="openLearningTool('spelling',this)">✦ Spelling</button>
+   <button class="learning-tab" onclick="openLearningTool('reading',this)">✦ Reading Corner</button>
+   <button class="learning-tab" onclick="openLearningTool('achievements',this)">✦ Achievements</button>
   </div>
   <div id="learningPanel" class="learning-panel"></div>
  </section>
@@ -5042,7 +5044,66 @@ function renderLearningTool(){
  else if(learningMode==="sentence"){renderSentenceBuilder(panel)}
  else if(learningMode==="games"){renderWordGames(panel)}
  else if(learningMode==="spelling"){renderSpelling(panel)}
+ else if(learningMode==="reading"){renderReadingCorner(panel)}
+ else if(learningMode==="achievements"){renderAchievements(panel)}
 }
+
+const readingStories={
+ A1:[
+  {title:"A Day at the Park",text:"Mia goes to the park on Sunday. She takes a red ball and a bottle of water. Her friend Sam is waiting near a big tree. They play together and eat apples.",ar:"تذهب ميا إلى الحديقة يوم الأحد. تأخذ كرة حمراء وزجاجة ماء. ينتظرها صديقها سام بالقرب من شجرة كبيرة. يلعبان معًا ويأكلان التفاح.",q:[["When does Mia go to the park?",["On Sunday","On Monday","On Friday"],0],["What do Mia and Sam eat?",["Bananas","Apples","Sandwiches"],1]]},
+  {title:"Tom's New School",text:"Tom is nine years old. His new school is near his house. He walks to school with his sister. His favourite subject is English, and he likes his teacher.",ar:"توم عمره تسع سنوات. مدرسته الجديدة قريبة من منزله. يذهب إلى المدرسة مشيًا مع أخته. مادته المفضلة هي الإنجليزية، وهو يحب معلمته.",q:[["How old is Tom?",["Eight","Nine","Ten"],1],["How does Tom go to school?",["By bus","By car","On foot"],2]]}
+ ],
+ A2:[
+  {title:"The Missing Backpack",text:"After class, Lina could not find her backpack. She looked under her desk and asked her teacher for help. A classmate had taken it by mistake and returned it before lunch.",ar:"بعد الحصة، لم تستطع لينا العثور على حقيبتها. بحثت تحت مكتبها وطلبت المساعدة من معلمتها. كان أحد زملائها قد أخذها بالخطأ وأعادها قبل الغداء.",q:[["Where did Lina look first?",["Under her desk","In the library","Outside"],0],["Why was the backpack missing?",["It was stolen","A classmate took it by mistake","Lina left school"],1]]},
+  {title:"A Busy Saturday",text:"Omar planned a busy Saturday. In the morning, he cleaned his room and bought food for the family. In the afternoon, he visited his grandparents. He felt tired but happy at the end of the day.",ar:"خطط عمر ليوم سبت مزدحم. في الصباح نظف غرفته واشترى الطعام للعائلة. بعد الظهر زار جديه. شعر بالتعب لكنه كان سعيدًا في نهاية اليوم.",q:[["Who did Omar visit?",["His cousins","His grandparents","His teacher"],1],["How did he feel at the end?",["Angry","Bored","Tired but happy"],2]]}
+ ],
+ B1:[
+  {title:"The Community Garden",text:"A group of neighbours turned an empty space into a community garden. Each family grows different vegetables, and everyone shares the work. The garden has also become a place where people meet and exchange advice.",ar:"حوّلت مجموعة من الجيران مساحة فارغة إلى حديقة مجتمعية. تزرع كل عائلة خضروات مختلفة، ويتشارك الجميع العمل. أصبحت الحديقة أيضًا مكانًا يلتقي فيه الناس ويتبادلون النصائح.",q:[["What was the space before?",["A playground","An empty area","A car park"],1],["What else does the garden provide?",["A place to meet","A paid job","A sports club"],0]]},
+  {title:"Learning from Mistakes",text:"When Daniel started learning the guitar, he made many mistakes. Instead of giving up, he practised for fifteen minutes every evening. After several months, he could play complete songs and felt more confident.",ar:"عندما بدأ دانيال تعلم العزف على الغيتار، ارتكب أخطاء كثيرة. وبدلًا من الاستسلام، تدرب لمدة خمس عشرة دقيقة كل مساء. بعد عدة أشهر أصبح قادرًا على عزف أغانٍ كاملة وشعر بثقة أكبر.",q:[["How often did Daniel practise?",["Every morning","Every evening","Once a week"],1],["What helped him improve?",["Buying a new guitar","Practising regularly","Taking a long break"],1]]}
+ ],
+ B2:[
+  {title:"The Value of Public Libraries",text:"Although digital information is easy to access, public libraries continue to play an important role. They provide quiet study areas, reliable resources and support for people who may not have internet access at home. Many libraries also organise community events.",ar:"على الرغم من سهولة الوصول إلى المعلومات الرقمية، لا تزال المكتبات العامة تؤدي دورًا مهمًا. فهي توفر أماكن هادئة للدراسة ومصادر موثوقة ودعمًا لمن قد لا يتوفر لديهم الإنترنت في المنزل. كما تنظم مكتبات كثيرة فعاليات مجتمعية.",q:[["Which group may benefit especially from libraries?",["People without home internet","Only tourists","Professional athletes"],0],["What do many libraries organise?",["Cooking competitions","Community events","Private meetings"],1]]},
+  {title:"A More Sustainable Commute",text:"Nadia used to drive to work every day, even though the journey was short. After calculating her transport costs, she began cycling twice a week. The change saved money and improved her fitness, although she still drives when the weather is poor.",ar:"اعتادت نادية القيادة إلى العمل كل يوم رغم أن المسافة قصيرة. وبعد حساب تكاليف النقل، بدأت ركوب الدراجة مرتين في الأسبوع. وفّر التغيير المال وحسّن لياقتها، رغم أنها لا تزال تقود عندما يكون الطقس سيئًا.",q:[["Why did Nadia change her routine?",["Her car was sold","She calculated transport costs","Her office moved"],1],["When does she still drive?",["When the weather is poor","Every Friday","When cycling is faster"],0]]}
+ ],
+ C1:[
+  {title:"Designing Better Cities",text:"Urban planners increasingly recognise that successful cities must serve more than commuters. Accessible public spaces, safe cycling routes and dependable public transport can improve daily life while reducing pollution. These improvements require long-term planning and meaningful consultation with residents.",ar:"يدرك مخططو المدن بشكل متزايد أن المدن الناجحة يجب أن تخدم أكثر من مجرد المتنقلين إلى العمل. يمكن للمساحات العامة الميسرة ومسارات الدراجات الآمنة والنقل العام الموثوق تحسين الحياة اليومية وتقليل التلوث. وتتطلب هذه التحسينات تخطيطًا طويل الأمد وتشاورًا حقيقيًا مع السكان.",q:[["What is the main argument?",["Cities should serve diverse community needs","Cars should be banned immediately","Planning should focus only on commuters"],0],["What do improvements require?",["Short-term advertising","Long-term planning and consultation","Fewer public spaces"],1]]},
+  {title:"The Science of Sleep",text:"Researchers have found that consistent sleep routines support memory and concentration. However, sleep quality is influenced by more than duration alone. Light exposure, stress and daily habits can all affect how restorative a night's rest becomes.",ar:"وجد الباحثون أن انتظام مواعيد النوم يدعم الذاكرة والتركيز. ومع ذلك، لا تتأثر جودة النوم بالمدة وحدها. فالتعرض للضوء والتوتر والعادات اليومية كلها عوامل قد تؤثر في مدى راحة النوم.",q:[["What does a consistent sleep routine support?",["Memory and concentration","Physical height","Hearing"],0],["According to the passage, sleep quality is affected by…",["Duration only","Several factors","The weather only"],1]]}
+ ],
+ C2:[
+  {title:"When Innovation Meets Responsibility",text:"Technological innovation is often celebrated for its efficiency, yet efficiency alone is an inadequate measure of progress. Decisions about new systems should also consider fairness, transparency and long-term consequences. Responsible innovation requires institutions to evaluate not only what can be built, but what ought to be built.",ar:"غالبًا ما يُحتفى بالابتكار التكنولوجي بسبب كفاءته، لكن الكفاءة وحدها ليست مقياسًا كافيًا للتقدم. ينبغي أن تراعي القرارات المتعلقة بالأنظمة الجديدة العدالة والشفافية والعواقب طويلة الأمد. ويتطلب الابتكار المسؤول من المؤسسات تقييم ما يمكن بناؤه وما ينبغي بناؤه.",q:[["What does the passage say efficiency alone cannot do?",["Measure progress adequately","Improve every system","Replace institutions"],0],["What distinction should institutions consider?",["Cost versus speed","What can be built versus what ought to be built","Old systems versus new staff"],1]]},
+  {title:"The Limits of Measurement",text:"Metrics can clarify complex situations, but they may also distort priorities when treated as goals in themselves. An organisation that focuses exclusively on measurable outcomes risks neglecting qualities such as trust, creativity and public confidence. Sound judgement therefore combines evidence with context.",ar:"يمكن للمقاييس توضيح المواقف المعقدة، لكنها قد تشوه الأولويات عندما تُعامل كأهداف بحد ذاتها. فالمؤسسة التي تركز حصريًا على النتائج القابلة للقياس قد تهمل صفات مثل الثقة والإبداع وثقة الجمهور. لذلك يجمع الحكم السليم بين الأدلة والسياق.",q:[["What risk arises from focusing only on measurable outcomes?",["Neglecting less measurable qualities","Improving public confidence","Reducing the need for judgement"],0],["What should sound judgement combine?",["Speed and popularity","Evidence and context","Rules and guesses"],1]]}
+ ]
+};
+let readingStoryIndex=0,readingSubmitted=false;
+function renderReadingCorner(panel){
+ const stories=readingStories[learningLevel]||[],story=stories[readingStoryIndex%stories.length];
+ panel.innerHTML=learningPhotoBanner("dashboard")+'<h2>✦ Reading Corner</h2><p class="learning-muted">Read a short story, explore its Arabic meaning, then answer the questions.</p>'+learningLevelButtons()+
+ '<div class="learning-actions">'+stories.map((s,i)=>'<button class="learning-action '+(i===readingStoryIndex?'':'alt')+'" onclick="readingStoryIndex='+i+';readingSubmitted=false;renderLearningTool()">Story '+(i+1)+'</button>').join("")+'</div>'+
+ '<h3>'+story.title+'</h3><p style="line-height:1.8">'+story.text+'</p><details style="margin:12px 0;padding:12px;border:1px solid #d8d6ed;border-radius:10px"><summary style="cursor:pointer;font-weight:700">✦ Arabic translation</summary><p dir="rtl" lang="ar" style="line-height:2">'+story.ar+'</p></details>'+
+ '<h3>✦ Comprehension questions</h3>'+story.q.map((q,i)=>'<div style="padding:12px;margin:10px 0;border:1px solid #e0e6ef;border-radius:10px"><p><strong>'+(i+1)+'. '+q[0]+'</strong></p>'+q[1].map((option,j)=>'<label style="display:block;padding:7px"><input type="radio" name="readingQ'+i+'" value="'+j+'" '+(readingSubmitted?'disabled':'')+'> '+option+'</label>').join("")+'<p id="readingFeedback'+i+'" class="learning-muted"></p></div>').join("")+
+ '<div class="learning-actions"><button class="learning-action" onclick="checkReadingAnswers()" '+(readingSubmitted?'disabled':'')+'>Check answers</button><button class="learning-action alt" onclick="readingStoryIndex=(readingStoryIndex+1)%'+stories.length+';readingSubmitted=false;renderLearningTool()">Next story</button></div><p id="readingScore" aria-live="polite"></p>';
+}
+function checkReadingAnswers(){
+ if(readingSubmitted)return;
+ const story=(readingStories[learningLevel]||[])[readingStoryIndex],p=learningProgress();let score=0;
+ story.q.forEach((q,i)=>{const chosen=document.querySelector('input[name="readingQ'+i+'"]:checked'),answer=chosen?Number(chosen.value):-1,ok=answer===q[2];if(ok)score++;p.attempts++;if(ok){p.correct++;p.completed++}const f=document.getElementById("readingFeedback"+i);if(f)f.textContent=ok?"✓ Correct!":"Not quite. Correct answer: "+q[1][q[2]];});
+ saveLearningProgress(p);readingSubmitted=true;renderLearningTool();
+ const scoreEl=document.getElementById("readingScore");if(scoreEl)scoreEl.textContent="You got "+score+" out of "+story.q.length+" correct. Your progress has been saved.";
+}
+function renderAchievements(panel){
+ const p=learningProgress(),daily=Object.keys(p.dailyCompletions||{}).length,points=(p.correct*10)+(p.completed*5)+(daily*20);
+ const milestones=[
+  ["First Steps","Complete your first activity",p.completed>=1],
+  ["Getting Started","Answer 10 questions correctly",p.correct>=10],
+  ["Dedicated Learner","Complete 25 activities",p.completed>=25],
+  ["Daily Explorer","Complete a daily challenge",daily>=1],
+  ["Perfect Ten","Answer 10 questions correctly in total",p.correct>=10],
+  ["Learning Champion","Complete 100 activities",p.completed>=100],
+  ["Reading Explorer","Answer 5 reading questions correctly",p.correct>=5]
+ ];
+ panel.innerHTML=learningPhotoBanner("dashboard")+'<h2>✦ Achievement System</h2><p class="learning-muted">Earn points and unlock badges as you practise. Your progress is saved on this device.</p><div class="learning-stats"><div class="learning-stat"><strong>'+points+'</strong><span>Total points</span></div><div class="learning-stat"><strong>'+milestones.filter(x=>x[2]).length+'/'+milestones.length+'</strong><span>Badges unlocked</span></div><div class="learning-stat"><strong>'+p.completed+'</strong><span>Activities completed</span></div><div class="learning-stat"><strong>'+p.correct+'</strong><span>Correct answers</span></div></div><h3>✦ Your badges</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">'+milestones.map((m,i)=>'<div style="padding:14px;border-radius:12px;border:1px solid '+(m[2]?'#B89452':'#d9dce3')+';background:'+(m[2]?'#fff8e8':'#f5f5f5')+';opacity:'+(m[2]?'1':'.72')+'"><div style="font-size:24px">'+(m[2]?'🏅':'🔒')+'</div><strong>'+m[0]+'</strong><p class="learning-muted" style="margin:5px 0">'+m[1]+'</p><small>'+(m[2]?'Unlocked':'Not unlocked yet')+'</small></div>').join("")+'</div>';
+}
+
 function renderLearningDaily(panel){
  if(window.dailyCountdownInterval){clearInterval(window.dailyCountdownInterval);window.dailyCountdownInterval=null}
  learningSelected=[];
