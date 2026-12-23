@@ -5047,8 +5047,8 @@ function renderLearningDaily(panel){
  if(window.dailyCountdownInterval){clearInterval(window.dailyCountdownInterval);window.dailyCountdownInterval=null}
  learningSelected=[];
  const dayNumber=learningDayNumber(),today=learningToday(),p=learningProgress(),done=!!(p.dailyCompletions&&p.dailyCompletions[learningLevel]===today);
- const modes=["sentence","gap","spelling"],mode=modes[((dayNumber%3)+3)%3],set=learningSets[learningLevel];
- const typeKey=mode==="sentence"?"sentences":mode==="gap"?"gaps":"spelling";
+ const modes=["sentence","gap"],mode=modes[((dayNumber%2)+2)%2],set=learningSets[learningLevel];
+ const typeKey=mode==="sentence"?"sentences":"gaps";
  const tasks=set&&set[typeKey];
  if(!Array.isArray(tasks)||!tasks.length){panel.innerHTML="<h2>✦ Daily Learning Challenge</h2><p>There is no challenge available for this level yet.</p>";return}
  const task=tasks[((dayNumber+Object.keys(learningSets).indexOf(learningLevel))%tasks.length)];
