@@ -5013,12 +5013,13 @@ function learningProgress(){
   return {completed:Number(raw.completed)||0,correct:Number(raw.correct)||0,attempts:Number(raw.attempts)||0,days:Array.isArray(raw.days)?raw.days:[],lastDay:raw.lastDay||""};
  }catch(e){return {completed:0,correct:0,attempts:0,days:[],lastDay:""}}
 }
-function learningToday(){return new Date().toLocaleDateString("en-CA")}
+function learningToday(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function learningDayNumber(){const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/86400000)}
 function saveLearningProgress(progress){try{localStorage.setItem("englishLearningProgress",JSON.stringify(progress))}catch(e){}}
 function markLearningResult(ok){const p=learningProgress();p.attempts++;if(ok){p.correct++;p.completed++}saveLearningProgress(p)}
 
 function openLearningZone(){["home","quiz","finish","travel","speaking"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add("hidden")});document.getElementById("learningZone").classList.remove("hidden");openLearningTool("dashboard",document.querySelector(".learning-tab"))}
-function openLearningTool(mode,button){learningMode=mode;document.querySelectorAll(".learning-tab").forEach(b=>b.classList.toggle("active",b===button));renderLearningTool()}
+function openLearningTool(mode,button){if(window.dailyCountdownInterval){clearInterval(window.dailyCountdownInterval);window.dailyCountdownInterval=null}learningMode=mode;document.querySelectorAll(".learning-tab").forEach(b=>b.classList.toggle("active",b===button));renderLearningTool()}
 function learningLevelButtons(){return '<div class="learning-level">'+Object.keys(learningSets).map(l=>'<button class="'+(l===learningLevel?'active':'')+'" onclick="setLearningLevel(\''+l+'\')">'+l+'</button>').join("")+'</div>'}
 function setLearningLevel(level){learningLevel=level;learningTaskIndex=0;learningSelected=[];learningMatchSelection=[];learningMatchBatch=0;renderLearningTool()}
 function learningPhotoBanner(kind){
@@ -5043,14 +5044,16 @@ function renderLearningTool(){
  else if(learningMode==="spelling"){renderSpelling(panel)}
 }
 function renderLearningDaily(panel){
+ if(window.dailyCountdownInterval){clearInterval(window.dailyCountdownInterval);window.dailyCountdownInterval=null}
  learningSelected=[];
- const dayNumber=Math.floor(Date.now()/86400000),today=learningToday(),p=learningProgress(),done=p.lastDay===today;
+ const dayNumber=learningDayNumber(),today=learningToday(),p=learningProgress(),done=!!(p.dailyCompletions&&p.dailyCompletions[learningLevel]===today);
  const modes=["sentence","gap","spelling"],mode=modes[((dayNumber%3)+3)%3],set=learningSets[learningLevel];
  const typeKey=mode==="sentence"?"sentences":mode==="gap"?"gaps":"spelling";
  const tasks=set&&set[typeKey];
  if(!Array.isArray(tasks)||!tasks.length){panel.innerHTML="<h2>✦ Daily Learning Challenge</h2><p>There is no challenge available for this level yet.</p>";return}
  const task=tasks[((dayNumber+Object.keys(learningSets).indexOf(learningLevel))%tasks.length)];
- panel.innerHTML=learningPhotoBanner("daily")+'<h2>✦ Daily Learning Challenge</h2><p class="learning-muted">Complete one short activity today. Come back tomorrow for a new challenge.</p>'+learningLevelButtons()+'<div class="learning-question">'+(mode==="sentence"?"Put the words in the correct order.":mode==="gap"?"Complete the missing word.":"Listen and spell the word.")+'</div><div id="dailyTask"></div>';
+ panel.innerHTML=learningPhotoBanner("daily")+'<h2>✦ Daily Learning Challenge</h2><p class="learning-muted">Complete one short activity today. Come back tomorrow for a new challenge.</p>'+learningLevelButtons()+'<div id="dailyResetTimer" style="margin:12px 0 16px;padding:12px 16px;border:1px solid #B89452;border-radius:12px;background:#FFFDF8;color:#292622;font-weight:600">New daily challenge in <span id="dailyCountdown">--:--:--</span></div><div class="learning-question">'+(mode==="sentence"?"Put the words in the correct order.":mode==="gap"?"Complete the missing word.":"Listen and spell the word.")+'</div><div id="dailyTask"></div>';
+ const updateDailyCountdown=()=>{const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),left=Math.max(0,next-now),hours=Math.floor(left/3600000),minutes=Math.floor((left%3600000)/60000),seconds=Math.floor((left%60000)/1000),el=document.getElementById("dailyCountdown");if(el)el.textContent=String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");if(left===0){clearInterval(window.dailyCountdownInterval);window.dailyCountdownInterval=null;renderLearningTool()}};updateDailyCountdown();window.dailyCountdownInterval=setInterval(updateDailyCountdown,1000);
  const area=document.getElementById("dailyTask");
  if(done){area.innerHTML='<div class="learning-feedback">✓ Today’s challenge is complete. Excellent work! Come back tomorrow for another one.</div>';return}
  if(mode==="sentence"){
@@ -5084,7 +5087,7 @@ function checkDailySentence(){const ok=normalizeLearningAnswer(learningSelected.
 function checkDailyAnswer(answer){const el=document.getElementById("dailyInput");if(!el||!el.value.trim()){dailyFeedback(false,answer,"Please type an answer first.");return}dailyFeedback(normalizeLearningAnswer(el.value)===normalizeLearningAnswer(answer),answer)}
 function resetDailySentence(){learningSelected=[];document.querySelectorAll("#dailyTask .learning-word").forEach(b=>b.classList.remove("used"));const out=document.getElementById("dailySentence");if(out)out.textContent="Tap words to build your sentence."}
 function dailyFeedback(ok,answer,message){
- const p=learningProgress();p.attempts++;if(ok){p.correct++;p.completed++;p.lastDay=learningToday();if(!p.days.includes(p.lastDay))p.days.push(p.lastDay)}saveLearningProgress(p);
+ const p=learningProgress();p.attempts++;if(ok){p.correct++;p.completed++;p.lastDay=learningToday();p.dailyCompletions=p.dailyCompletions||{};p.dailyCompletions[learningLevel]=p.lastDay;if(!p.days.includes(p.lastDay))p.days.push(p.lastDay)}saveLearningProgress(p);
  const area=document.getElementById("dailyFeedbackArea")||document.getElementById("dailyTask");const old=area.querySelector(".learning-feedback");if(old)old.remove();
  const feedback=document.createElement("div");feedback.className="learning-feedback "+(ok?"":"wrong");feedback.textContent=ok?"✓ Correct! You completed today’s challenge.":(message||"✗ Not quite. Try again.");
  if(!ok&&message!=="Please type an answer first."){const hint=document.createElement("p");hint.textContent="Try once more. Your answer has not been submitted as complete.";feedback.appendChild(hint)}
