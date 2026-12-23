@@ -657,20 +657,41 @@ let travelVocabularyPage=0;
 function renderTravelLesson(){
  const lesson=travelData[travelLevel][travelTopic],box=document.getElementById("travelLesson");box.innerHTML="";
  const title=document.createElement("h2");title.textContent=travelLevel+" · "+lesson.t;box.appendChild(title);
- // Topic photos for Travel English. Keep the existing airport gallery unchanged.
+ // Topic photo gallery for Travel English. Keep the existing airport gallery unchanged.
  if(!/airport/i.test(lesson.t)){
   const topic=lesson.t.toLowerCase();
   const visuals=[
-   [/greet|introduc|polite|conversation/,"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80","People meeting and talking"],
-   [/food|restaurant|dietary|order|meal/,"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80","Restaurant and dining"],
-   [/hotel|accommodation|shopping|stay/,"https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80","Hotel accommodation"],
-   [/transport|getting around|journey|travel|arrangement|commut|direction/,"https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80","Travel and transport"],
-   [/sight|culture|city|destination|tour|landmark/,"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80","Places and travel"]
+   [/greet|introduc|polite|conversation/,[
+    ["People meeting and talking","https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80"],
+    ["Friends having a conversation","https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=80"],
+    ["People working together","https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=80"]]],
+   [/food|restaurant|dietary|order|meal/,[
+    ["Restaurant and dining","https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80"],
+    ["A meal being served","https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80"],
+    ["Fresh food on a table","https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=900&q=80"]]],
+   [/hotel|accommodation|shopping|stay/,[
+    ["Hotel accommodation","https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=80"],
+    ["Comfortable hotel room","https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=900&q=80"],
+    ["Hotel reception","https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=80"]]],
+   [/transport|getting around|journey|travel|arrangement|commut|direction/,[
+    ["Travel and transport","https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=900&q=80"],
+    ["A train journey","https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=900&q=80"],
+    ["A city street","https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=900&q=80"]]],
+   [/sight|culture|city|destination|tour|landmark/,[
+    ["Places and travel","https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80"],
+    ["A beautiful city","https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80"],
+    ["A famous travel destination","https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=80"]]]
   ];
   const visual=visuals.find(([pattern])=>pattern.test(topic))||visuals[4];
-  const photo=document.createElement("img");photo.src=visual[1];photo.alt=visual[2];photo.loading="lazy";
-  photo.style.cssText="display:block;width:100%;max-height:250px;object-fit:cover;border-radius:16px;margin:12px 0 20px;box-shadow:0 4px 14px rgba(20,50,90,.12);";
-  photo.onerror=()=>photo.remove();box.appendChild(photo);
+  const gallery=document.createElement("div");gallery.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:12px 0 20px;";
+  visual[1].forEach(([caption,src])=>{
+   const frame=document.createElement("div");frame.style.cssText="overflow:hidden;border-radius:14px;background:#f1f5fb;box-shadow:0 4px 14px rgba(20,50,90,.10);";
+   const photo=document.createElement("img");photo.src=src;photo.alt=caption;photo.loading="lazy";photo.style.cssText="display:block;width:100%;height:155px;object-fit:cover;";
+   photo.onerror=()=>frame.remove();
+   const label=document.createElement("div");label.textContent=caption;label.style.cssText="padding:9px 11px;font-size:13px;font-weight:700;color:#344b70;";
+   frame.append(photo,label);gallery.appendChild(frame);
+  });
+  box.appendChild(gallery);
  }
  if(/airport/i.test(lesson.t)){
   const gallery=document.createElement("div");
