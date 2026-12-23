@@ -651,28 +651,44 @@ input:focus,textarea:focus,select:focus{
 /* Separate home cards and dedicated feature pages for Reading Corner and Achievements */
 .reading-home,.achievement-home{margin-top:18px;padding:21px;border-radius:16px;box-shadow:0 9px 22px rgba(45,35,20,.07)}
 .reading-home{background:linear-gradient(135deg,#fffaf0,#f4ead7)!important;border:1px solid #d9c49a!important}
-.achievement-home{background:linear-gradient(135deg,#292622,#191817)!important;border:1px solid #b89452!important;color:#fffaf0!important}
-.reading-home h2,.achievement-home h2{margin:7px 0;font-size:21px}
-.reading-home h2{color:#594322!important}.achievement-home h2{color:#f1dfb8!important}
-.reading-home p,.achievement-home p{line-height:1.6;margin:0 0 13px}
-.reading-home p{color:#74664f!important}.achievement-home p{color:#e1d4bc!important}
+.achievement-home{background:linear-gradient(135deg,#fffaf0,#f4ead7)!important;border:1px solid #d9c49a!important;color:#292622!important}
+.reading-home h2,.achievement-home h2{margin:7px 0;font-size:21px;color:#594322!important}
+.reading-home p,.achievement-home p{line-height:1.6;margin:0 0 13px;color:#74664f!important}
 .feature-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;color:#9b783e}
-.achievement-home .feature-kicker{color:#d8b875}
 .feature-btn{border-radius:11px;padding:12px 17px;font-weight:700;cursor:pointer;background:#292622;color:#fffaf0;border:1px solid #b89452;box-shadow:0 4px 12px rgba(35,29,20,.16)}
-.achievement-home .feature-btn{background:linear-gradient(135deg,#e5d4ad,#b89452);color:#211d17;border-color:#f0dfb9}
+.achievement-home .feature-btn{background:#292622;color:#fffaf0;border-color:#b89452}
 .feature-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .standalone-feature{margin-top:8px}
 .feature-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .feature-panel{margin-top:18px;border-radius:17px;padding:20px;min-height:220px}
 .reading-panel{background:linear-gradient(145deg,#fffaf0,#fffdf8)!important;border:1px solid #d9c49a!important;box-shadow:0 9px 25px rgba(91,67,31,.08)!important}
-.achievements-panel{background:linear-gradient(145deg,#292622,#1c1a17)!important;border:1px solid #b89452!important;color:#fff8e9!important;box-shadow:0 10px 28px rgba(35,29,20,.18)!important}
-.achievements-panel h2,.achievements-panel h3{color:#e5d4ad!important}
-.achievements-panel .learning-muted{color:#d6c9b1!important}
-.achievements-panel .learning-stat{background:#39342c!important;border:1px solid #8e713e!important}
-.achievements-panel .learning-stat strong{color:#f0d9a5!important}
-.achievements-panel .learning-stat span{color:#e2d5bf!important}
-.achievements-panel .learning-action{background:linear-gradient(135deg,#e5d4ad,#b89452)!important;color:#292622!important;border-color:#e5d4ad!important}
-.achievements-panel .learning-action.alt{background:#40392e!important;color:#f3e7ce!important;border-color:#8e713e!important}
+.achievements-panel{background:linear-gradient(145deg,#fffaf0,#fffdf8)!important;border:1px solid #d9c49a!important;color:#292622!important;box-shadow:0 9px 25px rgba(91,67,31,.08)!important}
+.achievements-panel h2,.achievements-panel h3{color:#594322!important}
+.achievements-panel .learning-muted{color:#74664f!important}
+.achievements-panel .learning-stat{background:#f4ead7!important;border:1px solid #d9c49a!important}
+.achievements-panel .learning-stat strong{color:#765526!important}
+.achievements-panel .learning-stat span{color:#74664f!important}
+.achievements-panel .learning-action{background:#292622!important;color:#fff8e9!important;border-color:#b89452!important}
+.achievements-panel .learning-action.alt{background:#eee7da!important;color:#51432c!important;border-color:#d9c49a!important}
+.achievement-badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:15px;margin-top:14px}
+.achievement-badge-card{position:relative;display:flex;align-items:center;gap:13px;min-height:116px;padding:14px;border-radius:15px;background:linear-gradient(145deg,#fffdf8,#f7f0e3);border:1px solid #dfd0ae;box-shadow:0 5px 15px rgba(67,49,23,.07);overflow:hidden}
+.achievement-badge-card.unlocked{border-color:#c6a568;box-shadow:0 6px 18px rgba(120,86,35,.12)}
+.badge-medallion{position:relative;isolation:isolate;flex:0 0 72px;width:72px;height:82px;display:grid;place-items:center}
+.badge-medallion:before,.badge-medallion:after{content:"";position:absolute;z-index:-1;top:43px;width:23px;height:38px;background:linear-gradient(180deg,#b89452,#80602e);clip-path:polygon(0 0,100% 0,82% 100%,50% 82%,18% 100%);border:1px solid #8d6a34}
+.badge-medallion:before{left:12px;transform:rotate(10deg)}
+.badge-medallion:after{right:12px;transform:rotate(-10deg)}
+.badge-medallion span{width:62px;height:62px;display:grid;place-items:center;border-radius:50%;font-size:29px;font-weight:800;color:#60451e;background:radial-gradient(circle at 35% 28%,#fff8df 0 12%,#e9d49e 35%,#b89452 72%,#80602e 100%);border:3px solid #f9edcf;outline:2px solid #a98443;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5),0 3px 7px rgba(61,43,17,.2)}
+.badge-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.badge-tier{font-size:9px;letter-spacing:.13em;font-weight:900;color:#9a773f}
+.badge-copy strong{font-size:14px;line-height:1.25;color:#33291b}
+.badge-copy p{font-size:12px;line-height:1.4;margin:0;color:#75664f}
+.badge-status{font-size:10px;font-weight:800;letter-spacing:.05em;color:#87652f}
+.achievement-badge-card.locked{background:#f3f0e9;border-color:#e3ded2;box-shadow:none}
+.achievement-badge-card.locked .badge-medallion{filter:grayscale(1);opacity:.48}
+.achievement-badge-card.locked .badge-tier,.achievement-badge-card.locked .badge-status{color:#8b877e}
+.achievement-badge-card.locked .badge-copy strong{color:#777166}
+.achievement-badge-card.locked .badge-copy p{color:#8b877e}
+@media(max-width:520px){.achievement-badge-grid{grid-template-columns:1fr}.achievement-badge-card{min-height:104px}}
 .reading-banner{min-height:112px;border-radius:13px;margin:0 0 17px;padding:68px 16px 14px;background:linear-gradient(110deg,rgba(41,38,34,.90),rgba(97,73,36,.76)),url('https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80') center/cover;color:#fff4dc;font-weight:800;letter-spacing:.04em}
 .reading-question-card{padding:12px;margin:10px 0;border:1px solid #dfd0ae;border-radius:10px;background:#fffdf8;color:#29251f}
 .reading-question-card p{line-height:1.6}
@@ -5191,15 +5207,15 @@ function checkReadingAnswers(){
 function renderAchievements(panel){
  const p=learningProgress(),daily=Object.keys(p.dailyCompletions||{}).length,points=(p.correct*10)+(p.completed*5)+(daily*20);
  const milestones=[
-  ["First Steps","Complete your first activity",p.completed>=1],
-  ["Getting Started","Answer 10 questions correctly",p.correct>=10],
-  ["Dedicated Learner","Complete 25 activities",p.completed>=25],
-  ["Daily Explorer","Complete a daily challenge",daily>=1],
-  ["Perfect Ten","Answer 10 questions correctly in total",p.correct>=10],
-  ["Learning Champion","Complete 100 activities",p.completed>=100],
-  ["Reading Explorer","Answer 5 reading questions correctly",p.correct>=5]
+  ["First Steps","Complete your first activity",p.completed>=1,"✦","FOUNDATION"],
+  ["Getting Started","Answer 10 questions correctly",p.correct>=10,"✓","MILESTONE"],
+  ["Dedicated Learner","Complete 25 activities",p.completed>=25,"◆","DEDICATION"],
+  ["Daily Explorer","Complete a daily challenge",daily>=1,"☀","DAILY STAR"],
+  ["Perfect Ten","Answer 10 questions correctly in total",p.correct>=10,"★","EXCELLENCE"],
+  ["Learning Champion","Complete 100 activities",p.completed>=100,"♛","CHAMPION"],
+  ["Reading Explorer","Answer 5 reading questions correctly",p.correct>=5,"◈","DISCOVERY"]
  ];
- panel.innerHTML=learningPhotoBanner("dashboard")+'<h2>✦ Achievement System</h2><p class="learning-muted">Earn points and unlock badges as you practise. Your progress is saved on this device.</p><div class="learning-stats"><div class="learning-stat"><strong>'+points+'</strong><span>Total points</span></div><div class="learning-stat"><strong>'+milestones.filter(x=>x[2]).length+'/'+milestones.length+'</strong><span>Badges unlocked</span></div><div class="learning-stat"><strong>'+p.completed+'</strong><span>Activities completed</span></div><div class="learning-stat"><strong>'+p.correct+'</strong><span>Correct answers</span></div></div><h3>✦ Your badges</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">'+milestones.map((m,i)=>'<div style="padding:14px;border-radius:12px;border:1px solid '+(m[2]?'#B89452':'#d9dce3')+';background:'+(m[2]?'#fff8e8':'#f5f5f5')+';opacity:'+(m[2]?'1':'.72')+'"><div style="font-size:24px">'+(m[2]?'🏅':'🔒')+'</div><strong>'+m[0]+'</strong><p class="learning-muted" style="margin:5px 0">'+m[1]+'</p><small>'+(m[2]?'Unlocked':'Not unlocked yet')+'</small></div>').join("")+'</div>';
+ panel.innerHTML=learningPhotoBanner("dashboard")+'<h2>✦ Achievement System</h2><p class="learning-muted">Earn points and unlock beautifully designed badges as you practise. Your progress is saved on this device.</p><div class="learning-stats"><div class="learning-stat"><strong>'+points+'</strong><span>Total points</span></div><div class="learning-stat"><strong>'+milestones.filter(x=>x[2]).length+'/'+milestones.length+'</strong><span>Badges unlocked</span></div><div class="learning-stat"><strong>'+p.completed+'</strong><span>Activities completed</span></div><div class="learning-stat"><strong>'+p.correct+'</strong><span>Correct answers</span></div></div><h3>✦ Your badges</h3><div class="achievement-badge-grid">'+milestones.map(m=>'<div class="achievement-badge-card '+(m[2]?'unlocked':'locked')+'"><div class="badge-medallion"><span>'+m[3]+'</span></div><div class="badge-copy"><span class="badge-tier">'+m[4]+'</span><strong>'+m[0]+'</strong><p>'+m[1]+'</p><span class="badge-status">'+(m[2]?'✓ UNLOCKED':'LOCKED · KEEP PRACTISING')+'</span></div></div>').join("")+'</div>';
 }
 
 function renderLearningDaily(panel){
