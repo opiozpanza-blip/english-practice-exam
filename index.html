@@ -657,6 +657,21 @@ let travelVocabularyPage=0;
 function renderTravelLesson(){
  const lesson=travelData[travelLevel][travelTopic],box=document.getElementById("travelLesson");box.innerHTML="";
  const title=document.createElement("h2");title.textContent=travelLevel+" · "+lesson.t;box.appendChild(title);
+ // Topic photos for Travel English. Keep the existing airport gallery unchanged.
+ if(!/airport/i.test(lesson.t)){
+  const topic=lesson.t.toLowerCase();
+  const visuals=[
+   [/greet|introduc|polite|conversation/,"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=80","People meeting and talking"],
+   [/food|restaurant|dietary|order|meal/,"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80","Restaurant and dining"],
+   [/hotel|accommodation|shopping|stay/,"https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=1200&q=80","Hotel accommodation"],
+   [/transport|getting around|journey|travel|arrangement|commut|direction/,"https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80","Travel and transport"],
+   [/sight|culture|city|destination|tour|landmark/,"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80","Places and travel"]
+  ];
+  const visual=visuals.find(([pattern])=>pattern.test(topic))||visuals[4];
+  const photo=document.createElement("img");photo.src=visual[1];photo.alt=visual[2];photo.loading="lazy";
+  photo.style.cssText="display:block;width:100%;max-height:250px;object-fit:cover;border-radius:16px;margin:12px 0 20px;box-shadow:0 4px 14px rgba(20,50,90,.12);";
+  photo.onerror=()=>photo.remove();box.appendChild(photo);
+ }
  if(/airport/i.test(lesson.t)){
   const gallery=document.createElement("div");
   gallery.className="airport-photo-gallery";
@@ -4742,6 +4757,13 @@ function renderWordGames(panel){
  panel.innerHTML='<h2>✦ Word Games</h2><p class="learning-muted">Match English words with their Arabic meanings, or practise with missing words.</p>'+learningLevelButtons()+'<div class="learning-actions"><button class="learning-action" onclick="renderMatchingGame()">Matching Game</button><button class="learning-action alt" onclick="renderMissingWordGame()">Missing Word</button></div><div id="wordGameArea"></div>';
  renderMatchingGame();
 }
+function learningPictureForWord(word){
+ const w=String(word).toLowerCase();
+ const pictures=[
+  [/apple|orange|banana|fruit/,"🍎"],[/water|drink|bottle/,"💧"],[/book|read|library/,"📚"],[/house|home|room|hotel/,"🏠"],[/school|teacher|student|class/,"🏫"],[/car|bus|train|plane|flight|airport|ticket/,"🚌"],[/food|bread|chicken|breakfast|lunch|dinner|meal/,"🍽️"],[/cat|dog|bird|animal/,"🐾"],[/sun|weather|cloud|rain|summer/,"🌤️"],[/music|song/,"🎵"],[/family|mother|father|sister|brother/,"👨‍👩‍👧"],[/garden|tree|flower|plant/,"🌿"],[/phone|call|message/,"📱"],[/money|price|cash|cost/,"💰"],[/time|clock|morning|afternoon|evening/,"🕒"],[/work|job|office/,"💼"],[/sport|football|tennis|game/,"⚽"],[/heart|love|happy|kind/,"❤️"]
+ ];
+ const found=pictures.find(([pattern])=>pattern.test(w));return found?found[1]:"🖼️";
+}
 function renderMatchingGame(){
  const area=document.getElementById("wordGameArea");if(!area)return;
  const allPairs=learningSets[learningLevel].pairs.filter(p=>Array.isArray(p)&&p.length>=2);
@@ -4750,7 +4772,7 @@ function renderMatchingGame(){
  learningMatchSelection=[];learningMatched=0;window.matchLocked=false;window.matchBatchPairs=pairs;window.matchBatchTotal=allPairs.length;
  const cards=shuffleLearning(pairs.map((p,i)=>({v:p[0],i,side:0})).concat(pairs.map((p,i)=>({v:p[1],i,side:1}))));
  window.matchCards=cards;
- area.innerHTML='<h3>Match these 5 pairs</h3><p class="learning-muted">Batch '+(learningMatchBatch+1)+' · Words '+(start+1)+'–'+(start+pairs.length)+' of '+allPairs.length+'. Choose two cards to make a pair.</p><div class="learning-match-grid">'+cards.map((c,i)=>'<button type="button" class="learning-match" onclick="selectMatch('+i+')">'+c.v+'</button>').join("")+'</div><p class="learning-muted" id="matchStatus">0 of '+pairs.length+' pairs matched.</p><div id="matchBatchNext"></div>';
+ area.innerHTML='<h3>Match these 5 pairs</h3><p class="learning-muted">Batch '+(learningMatchBatch+1)+' · Words '+(start+1)+'–'+(start+pairs.length)+' of '+allPairs.length+'. Choose two cards to make a pair.</p><div class="learning-match-grid">'+cards.map((c,i)=>'<button type="button" class="learning-match" onclick="selectMatch('+i+')">'+(c.side===0?'<span class="learning-picture" aria-hidden="true">'+learningPictureForWord(c.v)+'</span>':'')+c.v+'</button>').join("")+'</div><p class="learning-muted" id="matchStatus">0 of '+pairs.length+' pairs matched.</p><div id="matchBatchNext"></div>';
 }
 function selectMatch(i){
  if(window.matchLocked)return;
